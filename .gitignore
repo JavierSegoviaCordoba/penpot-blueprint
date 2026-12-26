@@ -1,25 +1,16 @@
-# Dependencies
-node_modules/
+**/.DS_Store
 
-# Build
-build/
-coverage/
-dist/
-*.tsbuildinfo
-
-# IDE
 .idea/
 .vscode/
-*.iml
 
-# Local data: never committed
+node_modules/
+
+build
+**/build/**/*
+coverage/
+dist/
+
+**.log
+**.local.*
 .env
 .env.*
-*.local.*
-*.log
-*.penpot
-
-# OS
-.DS_Store
-Thumbs.db
-desktop.ini
