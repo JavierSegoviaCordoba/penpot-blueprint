@@ -1,0 +1,41 @@
+import { z } from 'zod';
+
+/** A name that code can use, as `count` or `pickup_point`. */
+export const Name = z.string().regex(/^[a-zA-Z][a-zA-Z0-9_]*$/);
+const TokenName = z.string().min(1);
+
+/** Some words inside a fixed text: they come from the app, look different, or both. */
+export const Piece = z.strictObject({
+  name: Name,
+  /** What the design says there. */
+  words: z.string().min(1),
+  /** The app puts it, as the number of `3 seats left`. */
+  data: z.literal(true).optional(),
+  /** The tokens of these words. Without one, they look as the rest of the text. */
+  color: TokenName.optional(),
+  weight: TokenName.optional(),
+  typography: TokenName.optional(),
+});
+export type Piece = z.infer<typeof Piece>;
+
+export const FixedText = z.strictObject({
+  kind: z.literal('fixed'),
+  /** The string of the file that it says. Empty until somebody chooses it. */
+  key: z.string(),
+  /** In the order that they have in the text. */
+  pieces: z.array(Piece).optional(),
+});
+export type FixedText = z.infer<typeof FixedText>;
+
+/** The app puts the whole text, as a name or a price. */
+export const DataText = z.strictObject({ kind: z.literal('data'), name: z.string() });
+
+export const TextData = z.discriminatedUnion('kind', [FixedText, DataText]);
+export type TextData = z.infer<typeof TextData>;
+
+/** How much room a text has, and what happens when it needs more. */
+export const Room = z.strictObject({
+  lines: z.int().min(1),
+  tooLong: z.enum(['ellipsis', 'shrink', 'icon']),
+});
+export type Room = z.infer<typeof Room>;
