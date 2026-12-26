@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Build
+build/
+coverage/
+dist/
+*.tsbuildinfo
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Local data: never committed
+.env
+.env.*
+*.local.*
+*.log
+*.penpot
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
