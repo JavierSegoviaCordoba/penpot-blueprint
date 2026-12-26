@@ -1,0 +1,41 @@
+{
+  "name": "penpot-blueprint",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A Penpot plugin that says what every layer means, as JSON",
+  "license": "Apache-2.0",
+  "repository": "github:JavierSegoviaCordoba/penpot-blueprint",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && vite build --mode plugin",
+    "serve": "vite preview",
+    "test": "vitest run",
+    "format": "prettier --write .",
+    "check": "prettier --check . && tsc --noEmit && vitest run"
+  },
+  "dependencies": {
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@penpot/plugin-types": "^1.7.0",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "happy-dom": "^21.0.4",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}
