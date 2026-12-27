@@ -32,6 +32,6 @@
   no click goes to them
 - a click with a link of the prototype of Penpot to a screen, or back, is decided already, and a link to
   a web is proposed
-- a screen in another language, drawn in the window without changing the design, with the texts that are
-  not translated, and the same in a picture with `penpot-cli picture --language`
+- a third tab, Preview, only to look: the selected screen or layer in another language, without changing the
+  design, and how many of its texts have no words there. `penpot-cli picture --language` gives an exact picture
 - a notice when a program, as penpot-cli, is writing in the same file

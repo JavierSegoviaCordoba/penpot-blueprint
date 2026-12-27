@@ -7,6 +7,7 @@ const text = (id: string, fillOpacity: number | null) => ({
   ...at,
   id: `00000000-0000-0000-0000-${id}`,
   type: 'text',
+  characters: `words of ${id.slice(-1)}`,
   fills: [{ fillColor: '#c92a1a', fillOpacity }],
 });
 const white = { fillColor: '#ffffff', fillOpacity: null };
@@ -46,6 +47,12 @@ describe('a box that Penpot gives as one vector', () => {
       boxShadow: '0 0 0 1px rgba(58, 130, 114, 1), inset 0 0 0 1px rgba(58, 130, 114, 1)',
     });
   });
+});
+
+it('has the words of the design, and which ones are inside of what was asked', async () => {
+  const { words, seen } = (await drawingOf('card'))!;
+  expect(Object.values(words)).toEqual(['words of 2', 'words of 1']);
+  expect(seen).toEqual(Object.keys(words));
 });
 
 it('a text has the color that Penpot forgets, and only that one', async () => {

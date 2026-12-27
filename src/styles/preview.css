@@ -10,7 +10,9 @@
 .preview-bar .segments button {
   padding: 4px 8px;
 }
+/* Its own styles begin from nothing, so its place says that it is a block. */
 .canvas {
+  display: block;
   position: relative;
   overflow: hidden;
   min-height: 40px;
@@ -28,18 +30,18 @@
   overflow: auto;
   background: var(--frame);
 }
-.left {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.left p {
-  width: 100%;
-  font-weight: 600;
-}
-.left button {
-  max-width: 100%;
+.preview-bar b {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-size: 15px;
+}
+.preview-bar .segments,
+.preview-bar .icon {
+  flex: none;
+}
+.missing-texts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }

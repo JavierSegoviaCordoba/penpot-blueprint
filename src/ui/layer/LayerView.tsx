@@ -1,7 +1,6 @@
 import {
   Braces,
   Check,
-  Eye,
   Languages,
   LayoutGrid,
   MousePointerClick,
@@ -10,7 +9,6 @@ import {
 import type { LayerData, Part } from '../../format';
 import { type Layer, seenOf, translationsOf, usesOf } from '../../model/file';
 import { isComplete } from '../../model/plurals';
-import { languagesOf } from '../../model/saying';
 import { resetPart, setPart } from '../../model/writes';
 import { save } from '../bridge';
 import { keepOpen, useOpened } from '../context';
@@ -19,7 +17,6 @@ import { Json } from '../shared/Json';
 import { Places } from '../shared/Place';
 import { Problems } from '../shared/Problems';
 import { Translations } from '../shared/Translations';
-import { Preview } from '../preview/Preview';
 import { AddPart } from './AddPart';
 import { Description } from './Description';
 import type { PartView } from './part';
@@ -96,16 +93,6 @@ function OneLayer({ layer }: { layer: Layer }) {
           </span>
         )}
       </Title>
-      <section>
-        <Fold
-          id="preview"
-          icon={<Eye />}
-          name="See it in another language"
-          summary={languagesOf(file).join(' · ')}
-        >
-          <Preview layer={layer} />
-        </Fold>
-      </section>
       {wrong.length > 0 && (
         <section>
           <Fold

@@ -30,12 +30,13 @@ thing of that copy.
 - **This layer**: what the selected layer says, what is left to fix in it, and its JSON.
 - **Whole file**: everything that is left to fix, with a button for all that has only one right answer;
   all the texts and languages, the screens, the clicks, the fields, the lists and the whole JSON.
+- **Preview**: the selected screen or layer in another language. It is only to look.
 
 ### A screen in another language
 
-Select a screen, or any layer of it, and open **See it in another language**. The window draws it with its
-translations and lays it out again, so that a longer text is seen as it would be. Below, the texts without
-a translation, or whose words changed after it, which stay as they are in the design.
+Open **Preview** and select a screen, or any layer of it. The window draws it with its translations and lays
+it out again, so that a longer text is seen as it would be. It follows what is selected and what changes in
+the design, can be made larger, and says how many texts have no words in that language: those stay as they are in the design.
 
 Nothing is written in the file, and nobody else sees it. It is an approximate view, made with the HTML and
 CSS that Penpot gives of the design: a text with a shadow or a line around it stays in the language of the

@@ -8,36 +8,44 @@ export async function drawingOf(id: string): Promise<Drawing | undefined> {
   const shape = findShape(id);
   if (!shape) return;
   const board = boardOf(shape);
-  const places: Drawing['places'] = {};
-  const opened: Drawing['opened'] = {};
-  const colors: string[] = [];
-  look(board, places, opened, colors);
+  const { colors, ...found } = look(board);
   const html = markupOf(board);
   const styles = penpot.generateStyle([board], { type: 'css', includeChildren: true });
   const css = [styles, ...colors].join('\n');
   // Without its fonts it is still a view.
   const fonts = await penpot.generateFontFaces([board]).catch(() => '');
   const { name, width, height } = board;
-  return { id: board.id, name, width, height, html, css, fonts, places, opened };
+  const seen = within(shape).flatMap(({ id, type }) => (type === 'text' ? [id] : []));
+  return { id: board.id, name, width, height, html, css, fonts, ...found, seen };
 }
 
 const markupOf = (shape: Shape) => penpot.generateMarkup([shape], { type: 'html' });
 
-function look(
-  shape: Shape,
-  places: Drawing['places'],
-  opened: Drawing['opened'],
-  colors: string[],
-) {
-  if (shape.type === 'text') {
-    const color = forgottenColor((shape as Text).fills);
-    if (color) colors.push(`[class*="${shape.id.slice(24)}"] .text-node { color: ${color} }`);
-  } else {
-    const { center, width, height } = shape;
-    places[shape.id] = [center.x - width / 2, center.y - height / 2];
+/** A layer and all that is seen inside. */
+const within = (shape: Shape): Shape[] => [
+  shape,
+  ...childrenOf(shape)
+    .filter((child) => !child.hidden)
+    .flatMap(within),
+];
+
+/** What Penpot does not say in its HTML, or says wrong. */
+function look(board: Shape) {
+  const places: Drawing['places'] = {};
+  const opened: Drawing['opened'] = {};
+  const words: Drawing['words'] = {};
+  const colors: string[] = [];
+  for (const shape of within(board)) {
+    const { id, center, width, height } = shape;
+    if (shape.type === 'text') {
+      const { characters, fills } = shape as Text;
+      words[id] = characters;
+      const color = forgottenColor(fills);
+      if (color) colors.push(`[class*="${id.slice(24)}"] .text-node { color: ${color} }`);
+    } else places[id] = [center.x - width / 2, center.y - height / 2];
+    if (isOneVector(shape) && hasText(shape)) opened[id] = openedOf(shape);
   }
-  if (isOneVector(shape) && hasText(shape)) opened[shape.id] = openedOf(shape);
-  for (const child of childrenOf(shape)) if (!child.hidden) look(child, places, opened, colors);
+  return { places, opened, words, colors };
 }
 
 const hasText = (shape: Shape): boolean =>

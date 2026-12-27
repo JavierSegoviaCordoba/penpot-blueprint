@@ -23,7 +23,7 @@ export function Canvas({
 }: {
   drawing: Drawing;
   /** What the texts say in the design, by layer. */
-  words: Map<string, string>;
+  words: Record<string, string>;
   sayings: Saying[];
   /** The layer that is seen, instead of the whole board. */
   only?: string;
@@ -36,7 +36,7 @@ export function Canvas({
     const element = host.current!;
     const root = element.shadowRoot ?? element.attachShadow({ mode: 'open' });
     const said = scene.cloneNode(true) as HTMLElement;
-    for (const [id, text] of words) restoreWords(said, id, text);
+    for (const [id, text] of Object.entries(words)) restoreWords(said, id, text);
     for (const saying of sayings) if ('runs' in saying) sayWords(said, saying.id, saying.runs);
     const style = document.createElement('style');
     style.textContent = base + withItsCorners(drawing.css);

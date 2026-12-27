@@ -111,6 +111,10 @@ export interface Drawing {
   places: Record<string, [x: number, y: number]>;
   /** The boxes that are one vector in that HTML, by their id. */
   opened: Record<string, OpenedBox>;
+  /** What its texts say in the design, by their id. */
+  words: Record<string, string>;
+  /** The texts inside of the layer that was asked. */
+  seen: string[];
 }
 export interface OpenedBox {
   /** The HTML of each layer inside. */
@@ -143,4 +147,6 @@ export type ToWindow =
   | { type: 'written' }
   | { type: 'picture'; id: string; bytes: number[] }
   /** `of` is the layer that was asked. Without a drawing, `why` says what Penpot said. */
-  | { type: 'drawing'; of: string; drawing?: Drawing; why?: string };
+  | { type: 'drawing'; of: string; drawing?: Drawing; why?: string }
+  /** The design is another one, and it is saved. */
+  | { type: 'saved' };

@@ -72,6 +72,7 @@ penpot.on('themechange', (theme) => send({ type: 'theme', theme }));
 penpot.on('pagechange', () => reader.visited());
 penpot.on('filechange', readFile);
 penpot.on('contentrollback', readFile);
+penpot.on('contentsave', () => send({ type: 'saved' }));
 
 let themes = activeThemes();
 

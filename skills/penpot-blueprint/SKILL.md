@@ -26,9 +26,9 @@ The names of the parts and their values are in [the format](https://github.com/J
 2. **Boards**: what each one is. Give a state its screen, and take out what is not a screen.
 3. **Clicks**, **fields**, **lists**.
 4. **Texts**: fixed or data. Then keys and translations.
-5. **Look at it in the other languages**: "See it in another language", in the window, with a layer of the screen selected. It lays the screen out again with the
-   translations, lists the texts without one, and does not change the design. A program gets an exact picture and the
-   same list, and the texts that do not fit, with `penpot-cli picture "Shop/App" Payment --language es --json`.
+5. **Look at it in the other languages**: the tab Preview of the window, with the screen or a layer selected. It lays it out again with the translations, says how many
+   texts have none, and does not change the design. A program gets an exact picture, the list of those texts and the ones that do not fit with
+   `penpot-cli picture "Shop/App" Payment --language es --json`.
 6. **What is left**: `penpot-cli fixes "Shop/App" --from blueprint`, the same list as in the window.
 
 ```sh

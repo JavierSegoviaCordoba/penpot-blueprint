@@ -12,7 +12,7 @@ export interface Opened {
 export const OpenedContext = createContext<Opened>(null!);
 export const useOpened = () => useContext(OpenedContext);
 
-export type Tab = 'layer' | 'file';
+export type Tab = 'layer' | 'file' | 'preview';
 export const TabContext = createContext<(tab: Tab) => void>(() => {});
 export const useTab = () => useContext(TabContext);
 

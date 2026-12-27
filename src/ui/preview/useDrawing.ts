@@ -1,29 +1,25 @@
-import { useCallback, useEffect, useState } from 'react';
-import type { Drawing } from '../../bridge/messages';
+import { useEffect, useState } from 'react';
+import type { ToWindow } from '../../bridge/messages';
 import { listen, tell } from '../bridge';
 
-let last: Drawing | undefined;
+type Drawn = ToWindow & { type: 'drawing' };
 
-/** The board of a layer, asked to Penpot each time that `version` is another one. */
-export function useDrawing(id: string, version: string) {
-  // The one of before stays in sight: it is almost always the same board.
-  const [drawing, setDrawing] = useState(last);
-  const [why, setWhy] = useState<string>();
-  const [waiting, setWaiting] = useState(true);
-  const ask = useCallback(() => {
-    setWaiting(true);
-    tell({ type: 'draw', id });
-  }, [id]);
+let last: Drawn | undefined;
+
+/** The board of a layer, asked to Penpot, and again each time that the design is saved. */
+export function useDrawing(id: string): Drawn | undefined {
+  // The one of before stays in sight until the new one comes: it is almost always the same board.
+  const [drawn, setDrawn] = useState(last);
   useEffect(() => {
+    const ask = () => tell({ type: 'draw', id });
     const stop = listen((message) => {
+      if (message.type === 'saved') ask();
       if (message.type !== 'drawing' || message.of !== id) return;
-      last = message.drawing;
-      setDrawing(message.drawing);
-      setWhy(message.drawing ? undefined : (message.why ?? 'The layer is not there any more'));
-      setWaiting(false);
+      last = message;
+      setDrawn(message);
     });
     ask();
     return stop;
-  }, [id, version, ask]);
-  return { drawing, why, waiting, ask };
+  }, [id]);
+  return drawn;
 }

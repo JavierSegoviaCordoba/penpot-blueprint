@@ -1,4 +1,4 @@
-import { Files, Layers, LoaderCircle, X } from 'lucide-react';
+import { Eye, Files, Layers, LoaderCircle, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { readFile } from '../model/file';
 import { problemsOf } from '../model/problems';
@@ -6,10 +6,11 @@ import { usePenpot } from './bridge';
 import { type Opened, OpenedContext, type Tab, TabContext } from './context';
 import { FileView } from './file/FileView';
 import { LayerView } from './layer/LayerView';
+import { PreviewView } from './preview/PreviewView';
 import { ProgramNotice } from './ProgramNotice';
 import { usePaint } from './usePaint';
 
-/** Two tabs and never more: the layer that is selected, and the whole file. */
+/** The layer that is selected and the whole file are to say things; the preview is only to look. */
 export function App() {
   const { raw, selected, theme, toRead, conflict, dismiss } = usePenpot();
   const [tab, setTab] = useState<Tab>('layer');
@@ -41,6 +42,10 @@ export function App() {
               </span>
             )}
           </button>
+          <button aria-pressed={tab === 'preview'} onClick={() => setTab('preview')}>
+            <Eye />
+            Preview
+          </button>
         </nav>
         <ProgramNotice />
         {conflict && (
@@ -51,7 +56,11 @@ export function App() {
             </button>
           </div>
         )}
-        <main key={tab}>{tab === 'layer' ? <LayerView key={selected[0]} /> : <FileView />}</main>
+        <main key={tab}>
+          {tab === 'layer' && <LayerView key={selected[0]} />}
+          {tab === 'file' && <FileView />}
+          {tab === 'preview' && <PreviewView />}
+        </main>
       </TabContext>
     </OpenedContext>
   );

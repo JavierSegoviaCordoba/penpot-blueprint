@@ -22,6 +22,8 @@ const drawing = (html: string, rest: Partial<Drawing> = {}): Drawing => ({
   fonts: '',
   places: {},
   opened: {},
+  words: {},
+  seen: [],
   ...rest,
 });
 const pieces = (scene: Element) =>
