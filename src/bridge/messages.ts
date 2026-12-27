@@ -7,6 +7,13 @@ export type Raw = Record<string, string>;
 export type RawLink =
   { to: 'board'; id: string; name: string } | { to: 'web'; url: string } | { to: 'back' };
 
+/** The box of a text: if its words make it wider, higher or nothing, and the lines that it has. */
+export interface RawBox {
+  grows: 'width' | 'height' | 'no';
+  /** Null if its words have several sizes, or none is known. */
+  lines: number | null;
+}
+
 export interface RawLayer {
   id: string;
   name: string;
@@ -14,6 +21,8 @@ export interface RawLayer {
   /** It has a picture inside, as its fill or as an image. */
   picture: boolean;
   words: string;
+  /** Only of a text. */
+  box?: RawBox;
   children: number;
   /** The names of the layers that it is in, the board first. */
   path: string[];

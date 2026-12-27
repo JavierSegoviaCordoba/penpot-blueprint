@@ -36,10 +36,14 @@ export const TextData = z.discriminatedUnion('kind', [FixedText, DataText]);
 export type TextData = z.infer<typeof TextData>;
 
 /** How much room a text has, and what happens when it needs more. */
-export const Room = z.strictObject({
-  lines: z.int().min(1),
-  tooLong: z.enum(['ellipsis', 'shrink', 'icon']),
-  /** With `shrink`, the token of the smallest typography. Without it, the smallest one of all. */
-  smallest: TokenName.optional(),
-});
+export const Room = z.discriminatedUnion('tooLong', [
+  /** It takes all the lines that it needs. */
+  z.strictObject({ tooLong: z.literal('wrap') }),
+  z.strictObject({
+    lines: z.int().min(1),
+    tooLong: z.enum(['ellipsis', 'shrink', 'icon']),
+    /** With `shrink`, the token of the smallest typography. Without it, the smallest one of all. */
+    smallest: TokenName.optional(),
+  }),
+]);
 export type Room = z.infer<typeof Room>;

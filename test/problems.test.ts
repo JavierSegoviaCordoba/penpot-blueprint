@@ -3,7 +3,14 @@ import { encodePart, type LayerData, type Translations } from '../src/format';
 import { readFile, seenOf } from '../src/model/file';
 import { pluralFormsOf } from '../src/model/plurals';
 import { autoFixesOf, problemsOf } from '../src/model/problems';
-import { after, file, layer } from './files';
+import { after, file, layer as anyLayer } from './files';
+
+/** What happens with a long text is in the tests of its room: here all of them say it. */
+const layer: typeof anyLayer = (sample) =>
+  anyLayer({
+    ...sample,
+    ...(sample.words !== undefined && { says: { room: { tooLong: 'wrap' }, ...sample.says } }),
+  });
 
 const groups = (
   layers: ({ id: string; words?: string } & LayerData)[],

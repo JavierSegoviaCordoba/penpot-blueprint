@@ -12,7 +12,7 @@ read and write.
 |                          |                                                                                                                                                                              |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Text**                 | It is fixed, with a key and its translations, or it is data of the app. Some of its words can be data, or have their own color and weight by token                           |
-| **Space**                | How many lines it has at most, and what happens if it is too long                                                                                                            |
+| **Space**                | What happens if it is too long: more lines, an ellipsis, smaller letters or only its icon. Every text says it                                                                |
 | **Clickable**            | It goes to a screen, does an action, opens a web, leaves the app, or goes to a screen that is not drawn yet                                                                  |
 | **Screen readers**       | What an arrow or another thing without words is for who can't see it                                                                                                         |
 | **Screen**               | Its name, its window, how it opens, and the state that it draws, found among the ones of the file; or that the board is not a screen, as a sheet of icons                    |

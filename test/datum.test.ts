@@ -20,6 +20,7 @@ describe('what a layer has saved', () => {
     ['screen', { name: 'Orders', size: 'wide', opens: 'page', outside: true }],
     ['text', { kind: 'fixed', key: 'status.paid', chosen: true }],
     ['room', { lines: 1, tooLong: 'shrink', smallest: 'type.small' }],
+    ['room', { tooLong: 'wrap' }],
     ['field', { type: 'text', focusedVariant: 'state = typing', duration: 'motion.fast' }],
     ['keyboard', { keys: { arrowRight: 'increment', escape: 'dismiss' } }],
     ['effects', { glow: 'shadow' }],
@@ -35,6 +36,8 @@ describe('what a layer has saved', () => {
     ['keyboard', { keys: { space: 'increment' } }],
     ['keyboard', { keys: { escape: 'explode' } }],
     ['notice', true],
+    ['room', { tooLong: 'ellipsis' }],
+    ['room', { lines: 2, tooLong: 'wrap' }],
   ])('cannot say it: %s %o', (part, value) => {
     expect(decodeLayer({ [part]: encodePart('layer-1', value) }).faults).toHaveLength(1);
   });

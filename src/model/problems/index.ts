@@ -3,6 +3,7 @@ import type { File } from '../file';
 import { clicksToDraw, clicksToNowhere, clicksWithOldName, undecidedClicks } from './clicks';
 import { severalStarts } from './keyboard';
 import type { Problem, Rule } from './problem';
+import { amountsWithEllipsis, textsWithoutRoom } from './room';
 import { unreadable } from './saved';
 import { notTranslated, sameTextTwice, translationsWithoutPieces } from './strings';
 import {
@@ -25,6 +26,8 @@ export const rules: Rule[] = [
   textsWithLostPieces,
   translationsWithoutPieces,
   severalStarts,
+  amountsWithEllipsis,
+  textsWithoutRoom,
   undecidedClicks,
   clicksToDraw,
   undecidedTexts,

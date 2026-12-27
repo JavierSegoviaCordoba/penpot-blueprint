@@ -1,5 +1,6 @@
-import type { Shape } from '@penpot/plugin-types';
+import type { Shape, Text } from '@penpot/plugin-types';
 import type { RawLayer } from '../bridge/messages';
+import { boxOf } from './box';
 import { rawOf } from './data';
 import { linkOf } from './links';
 import type { Origins } from './origins';
@@ -45,6 +46,7 @@ export function readLayer(
     kind: shape.type === 'text' || shape.type === 'board' ? shape.type : 'other',
     picture: hasPicture(shape),
     words: wordsOf(shape),
+    ...(shape.type === 'text' && { box: boxOf(shape as Text) }),
     children: childrenOf(shape).length,
     path,
     screen,

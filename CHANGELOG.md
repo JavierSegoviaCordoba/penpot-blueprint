@@ -10,10 +10,13 @@
   inside another component, and can say another thing
 - words of a text with their own color, weight or typography by token, painted again with each theme
 - the states of a screen, found among the ones of the file, and all of them side by side
+- what happens with a text that is too long, which every text has to say: more lines, an ellipsis, smaller
+  letters or only its icon. What its box does in the design is filled at once in all the texts that lack it,
+  and an amount of money with an ellipsis is something to fix
 - a list of what is left to fix, for the selected layer and for the whole file, without what is hidden in a
   copy
-- one button that fixes all that has only one right answer: a key that is gone, and a click with the old
-  name of its screen
+- one button that fixes all that has only one right answer: a key that is gone, a click with the old
+  name of its screen, and what the box of a text does when it is too long
 - an extension for penpot-cli: the whole file as JSON in both ways, commands for texts, translations,
   clicks, states and any other part, and the same list of what is left to fix
 - what is clicked (tab, checkbox, radio, switch), the variants of a field while writing and with an error,

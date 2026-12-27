@@ -73,7 +73,8 @@ describe('what penpot-cli writes', () => {
 });
 
 describe('the rules', () => {
-  const lost = { text: { kind: 'fixed' as const, key: 'gone' } };
+  const room = { tooLong: 'wrap' as const };
+  const lost = { text: { kind: 'fixed' as const, key: 'gone' }, room };
 
   it('are the ones of the window', () => {
     expect(rules.map((rule) => rule.id)).toEqual(inTheWindow.map((rule) => rule.id));

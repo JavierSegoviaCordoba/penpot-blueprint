@@ -31,7 +31,7 @@ describe('what a copy is', () => {
   it('keeps what was said of the copy that it was duplicated from', () => {
     const said = encodePart('another-copy', { lines: 2, tooLong: 'ellipsis' });
     const seen = see({ id: 'copy', words: 'Save', data: { room: said } });
-    expect(seen.data.room?.lines).toBe(2);
+    expect(seen.data.room).toEqual({ lines: 2, tooLong: 'ellipsis' });
     expect(seen.own.has('room')).toBe(true);
   });
 

@@ -42,6 +42,16 @@ describe('what is picked and not written', () => {
     expect(set).toHaveBeenCalledWith('room', { ...room, smallest: 'type.small' });
   });
 
+  it('is a text that takes all its lines, which has no number of them', async () => {
+    const room = { lines: 2, tooLong: 'ellipsis' as const };
+    const { set, user } = open('room', layer({ id: 'a', words: 'Lisbon', says: { room } }));
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Too long' }), 'More lines');
+    expect(set).toHaveBeenCalledWith('room', { tooLong: 'wrap' });
+    cleanup();
+    open('room', layer({ id: 'a', words: 'Lisbon', says: { room: { tooLong: 'wrap' } } }));
+    expect(screen.queryByText('Lines at most')).toBeNull();
+  });
+
   it('is the time of the change of a field, when it has a variant for it', async () => {
     const field = { type: 'text' as const, focusedVariant: 'state = typing' };
     const { set, user } = open('field', layer({ id: 'a', says: { field } }));
