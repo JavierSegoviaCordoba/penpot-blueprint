@@ -12,6 +12,7 @@ Each thing has its own key, so two people or programs can change different thing
 | `languages`    | `["en", "es"]`. The first one is the language of the design                           |
 | `string:<key>` | What a string says in each language, as `{ "en": "Pay now", "es": "Pagar ahora" }`    |
 | `revision`     | Any other value after each write                                                      |
+| `screen:<id>`  | A screen of any file, listed in the library: `{ "name", "file", "fileName", "page" }` |
 | `program`      | The program that wrote last and when: `{ "name": "penpot-cli", "at": 1767225600000 }` |
 
 A string that changes with a number has a form for each plural category of its language:
@@ -27,25 +28,25 @@ look. A translation has to have the same ones, in any order.
 
 Each part is a key, and its value is `{ "of": "<the id of the layer>", "value": … }`.
 
-| Key           | Value                                                                                                                                                           |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `text`        | `{ "kind": "fixed", "key": "payment.pay_now" }` or `{ "kind": "data", "name": "price" }`                                                                        |
-| `room`        | `{ "lines": 1, "tooLong": "ellipsis" }`, or `shrink` or `icon`                                                                                                  |
-| `click`       | `{ "kind": "screen", "id": "…", "name": "Payment" }`, `{ "kind": "action", "description": "…" }`, `{ "kind": "link", "url": "…" }` or `{ "kind": "undecided" }` |
-| `list`        | `{ "name": "trips" }`                                                                                                                                           |
-| `scroll`      | `"vertical"` or `"horizontal"`                                                                                                                                  |
-| `screen`      | `{ "name": "Trips", "size": "narrow", "opens": "page" }`, and `title`, `state`, `outside`, `underConstruction`                                                  |
-| `field`       | `{ "type": "email" }`, and `error`, `selectAll`                                                                                                                 |
-| `keyboard`    | `startsHere`, `enter`: `next` or `submit`, `arrowsStep`, `tabSkips`                                                                                             |
-| `effects`     | `spins`, `glow`: `reflection` or `color`, `appears`: `fade`, `slide` or `grow`                                                                                  |
-| `picture`     | `{ "kind": "fixed" }` or `{ "kind": "data", "name": "photo" }`                                                                                                  |
-| `native`      | `["material", "apple"]`, or one of them                                                                                                                         |
-| `calendar`    | `{ "view": "month" }`, or `week`, `months` or `year`                                                                                                            |
-| `custom`      | `{ "name": "route map" }`                                                                                                                                       |
-| `navigation`  | `true`                                                                                                                                                          |
-| `systemBar`   | `"status"` or `"navigation"`                                                                                                                                    |
-| `responsive`  | `{ "variant": "size = compact" }`                                                                                                                               |
-| `description` | `"…"`                                                                                                                                                           |
+| Key           | Value                                                                                                                                                                                                                                                 |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `text`        | `{ "kind": "fixed", "key": "payment.pay_now" }` or `{ "kind": "data", "name": "price" }`                                                                                                                                                              |
+| `room`        | `{ "lines": 1, "tooLong": "ellipsis" }`, or `shrink` or `icon`                                                                                                                                                                                        |
+| `click`       | `{ "kind": "screen", "id": "…", "name": "Payment" }`, `{ "kind": "action", "description": "…" }`, `{ "kind": "link", "url": "…" }` or `{ "kind": "undecided" }`; `as`: `tab`, `checkbox`, `radio`, `switch`; `file` when the screen is of another one |
+| `list`        | `{ "name": "trips" }`                                                                                                                                                                                                                                 |
+| `scroll`      | `"vertical"` or `"horizontal"`                                                                                                                                                                                                                        |
+| `screen`      | `{ "name": "Trips", "size": "narrow", "opens": "page" }`, and `title`, `state`, `outside`, `underConstruction`                                                                                                                                        |
+| `field`       | `{ "type": "email" }`, and `error`, `focusedVariant`, `errorVariant`, `selectAll`                                                                                                                                                                     |
+| `keyboard`    | `startsHere`, `enter`: `next` or `submit`, `arrowsStep`, `tabSkips`                                                                                                                                                                                   |
+| `effects`     | `spins`, `glow`: `reflection` or `color`, `appears`: `fade`, `slide` or `grow`                                                                                                                                                                        |
+| `picture`     | `{ "kind": "fixed" }` or `{ "kind": "data", "name": "photo" }`                                                                                                                                                                                        |
+| `native`      | `["material", "apple"]`, or one of them                                                                                                                                                                                                               |
+| `calendar`    | `{ "view": "month" }`, or `week`, `months` or `year`                                                                                                                                                                                                  |
+| `custom`      | `{ "name": "route map" }`                                                                                                                                                                                                                             |
+| `navigation`  | `true`                                                                                                                                                                                                                                                |
+| `systemBar`   | `"status"`, `"navigation"` or `"pinned"`                                                                                                                                                                                                              |
+| `responsive`  | `{ "variant": "size = compact" }`                                                                                                                                                                                                                     |
+| `description` | `"…"`                                                                                                                                                                                                                                                 |
 
 The exact values are in [`src/format`](../src/format).
 

@@ -10,6 +10,10 @@ export const fileKeys = {
   /** The program that wrote last, so the window can say that it is not alone. */
   program: 'program',
   string: (key: string) => `string:${key}`,
+  /** A screen of any file, by the id of its board. It is written in the library. */
+  screen: (id: string) => `screen:${id}`,
 };
 export const stringKeyOf = (key: string) =>
   key.startsWith('string:') ? key.slice('string:'.length) : undefined;
+export const screenIdOf = (key: string) =>
+  key.startsWith('screen:') ? key.slice('screen:'.length) : undefined;

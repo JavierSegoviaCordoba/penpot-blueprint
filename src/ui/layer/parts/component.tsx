@@ -140,6 +140,12 @@ export const navigation: PartView = {
   ),
 };
 
+const bars = [
+  { value: 'status', label: 'Status, above' },
+  { value: 'navigation', label: 'Navigation, below' },
+  { value: 'pinned', label: 'Pinned bar' },
+] as const;
+
 export const systemBar: PartView = {
   part: 'systemBar',
   name: 'System bar',
@@ -147,18 +153,16 @@ export const systemBar: PartView = {
   fits: isBoard,
   group: 'is',
   start: () => 'status',
-  summary: ({ systemBar }) => (systemBar === 'navigation' ? 'Navigation, below' : 'Status, above'),
+  summary: ({ systemBar }) => bars.find(({ value }) => value === systemBar)?.label ?? '',
   Panel: ({ data, set }) => (
     <>
       <p className="help">
-        The phone draws it: the app leaves its room free, and the tests use its height.
+        The app leaves its room free: for a bar of the phone, or for one of the app that stays over
+        what scrolls.
       </p>
       <Segments
         value={data.systemBar ?? undefined}
-        options={[
-          { value: 'status', label: 'Status, above' },
-          { value: 'navigation', label: 'Navigation, below' },
-        ]}
+        options={[...bars]}
         onChange={(value) => set('systemBar', value)}
       />
     </>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { encodePart, type LayerData, type Translations } from '../src/format';
-import { seenOf } from '../src/model/file';
+import { readFile, seenOf } from '../src/model/file';
 import { pluralFormsOf } from '../src/model/plurals';
 import { autoFixesOf, problemsOf } from '../src/model/problems';
 import { after, file, layer } from './files';
@@ -97,6 +97,24 @@ describe('what is left to fix', () => {
     });
     expect(problemsOf(doubt)).toHaveLength(2);
     expect(autoFixesOf(problemsOf(doubt))).toEqual([]);
+  });
+
+  it('knows the screens of other files by the list, and a checkbox needs no destination', () => {
+    const click = { kind: 'screen' as const, id: 'far', name: 'Old', file: 'other' };
+    const read = file({
+      layers: [
+        layer({ id: 'a', says: { click } }),
+        layer({
+          id: 'b',
+          says: { click: { kind: 'undecided' as const, as: 'checkbox' as const } },
+        }),
+      ],
+    });
+    expect(problemsOf(read).map((problem) => problem.rule)).toEqual(['click-to-nowhere']);
+    const entry = { name: 'Payments', file: 'other', fileName: 'Money', page: 'App' };
+    read.raw.data['screen:far'] = JSON.stringify(entry);
+    const listed = readFile(read.raw);
+    expect(problemsOf(listed).map((problem) => problem.autoFix?.label)).toEqual(['Use Payments']);
   });
 
   it('counts the forms that each language has', () => {

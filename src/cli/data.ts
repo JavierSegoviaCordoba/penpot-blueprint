@@ -6,6 +6,8 @@ import {
   Languages,
   namespace,
   Program,
+  ScreenEntry,
+  screenIdOf,
   stringKeyOf,
   Translations,
 } from '../format';
@@ -25,6 +27,7 @@ export function check({ in: place, id, key, value }: Datum): string | undefined 
   if (place === 'layer') return checkLayer(id, key, value);
   if (place !== 'file') return `Blueprint has nothing in a ${place}`;
   if (stringKeyOf(key)) return faultOf(decode(Translations, value));
+  if (screenIdOf(key)) return faultOf(decode(ScreenEntry, value));
   switch (key) {
     case fileKeys.languages:
       return faultOf(decode(Languages, value));

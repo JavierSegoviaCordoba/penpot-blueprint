@@ -1,6 +1,13 @@
-import { seenOf } from '../file';
+import { type File, seenOf } from '../file';
+import { type Click, isChoice } from '../../format';
 import { setPart } from '../writes';
 import { aboutLayer, dataOf, eachLayer, type Rule, whereIs } from './problem';
+
+/** The name that the screen of a click has now, or nothing if it is gone. */
+const screenNameOf = (file: File, click: Extract<Click, { kind: 'screen' }>) =>
+  click.file && click.file !== file.raw.id
+    ? file.elsewhere.get(click.id)?.name
+    : file.boards.find((board) => board.id === click.id)?.name;
 
 export const undecidedClicks = eachLayer(
   'click-does-nothing',
@@ -9,7 +16,7 @@ export const undecidedClicks = eachLayer(
     const { click } = dataOf(file, layer);
     if (!click) return;
     const empty =
-      click.kind === 'undecided' ||
+      (click.kind === 'undecided' && !isChoice(click.as)) ||
       (click.kind === 'screen' && !click.id) ||
       (click.kind === 'action' && !click.description.trim()) ||
       (click.kind === 'link' && !click.url.trim());
@@ -23,7 +30,7 @@ export const clicksToNowhere = eachLayer(
   (file, layer) => {
     const { click } = dataOf(file, layer);
     if (click?.kind !== 'screen' || !click.id) return;
-    if (file.boards.some((board) => board.id === click.id)) return;
+    if (screenNameOf(file, click) !== undefined) return;
     return { detail: `${whereIs(file, layer)}: ${click.name}` };
   },
 );
@@ -38,14 +45,14 @@ export const clicksWithOldName: Rule = {
       const { data, own } = seenOf(file, layer);
       const { click } = data;
       if (!own.has('click') || click?.kind !== 'screen') return [];
-      const board = file.boards.find(({ id }) => id === click.id);
-      if (!board || board.name === click.name) return [];
+      const name = screenNameOf(file, click);
+      if (name === undefined || name === click.name) return [];
       return {
         ...aboutLayer(file, layer),
-        detail: `${whereIs(file, layer)}: ${click.name} is ${board.name} now`,
+        detail: `${whereIs(file, layer)}: ${click.name} is ${name} now`,
         autoFix: {
-          label: `Use ${board.name}`,
-          writes: setPart(layer, 'click', { ...click, name: board.name }),
+          label: `Use ${name}`,
+          writes: setPart(layer, 'click', { ...click, name }),
         },
       };
     }),

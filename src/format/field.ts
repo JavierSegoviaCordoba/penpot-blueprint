@@ -18,6 +18,10 @@ export const FieldData = z.strictObject({
   type: z.enum(fieldTypes),
   /** The layer that says what is wrong. */
   error: z.string().optional(),
+  /** The variant that draws it while it is written in, as `state = focused`. */
+  focusedVariant: z.string().optional(),
+  /** The variant that draws it when what it has is wrong. */
+  errorVariant: z.string().optional(),
   /** All of its text is selected on entering, so that writing replaces it. */
   selectAll: z.literal(true).optional(),
 });

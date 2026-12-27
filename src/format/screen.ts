@@ -16,3 +16,12 @@ export const ScreenData = z.strictObject({
   underConstruction: z.literal(true).optional(),
 });
 export type ScreenData = z.infer<typeof ScreenData>;
+
+/** A screen of a file, as it is listed in its library so that the other files can go to it. */
+export const ScreenEntry = z.strictObject({
+  name: z.string(),
+  file: z.string(),
+  fileName: z.string(),
+  page: z.string(),
+});
+export type ScreenEntry = z.infer<typeof ScreenEntry>;

@@ -1,7 +1,7 @@
 import { Keyboard as KeyboardIcon, TextCursorInput } from 'lucide-react';
 import { type FieldData, fieldTypes, type Keyboard } from '../../../format';
-import { Field } from '../../controls/Field';
 import { Row, Select } from '../../controls/Row';
+import { FieldPickers } from './fieldPickers';
 import { SwitchRow } from '../../controls/Switch';
 import { isBoard, isScreen, type PartView } from '../part';
 
@@ -26,7 +26,7 @@ export const field: PartView = {
   group: 'is',
   start: () => ({ type: 'text' }),
   summary: ({ field }) => (field ? typeNames[field.type] : ''),
-  Panel: ({ data: { field }, set }) =>
+  Panel: ({ layer, data: { field }, set }) =>
     field && (
       <>
         <Row label="Type">
@@ -37,14 +37,7 @@ export const field: PartView = {
             onChange={(type) => set('field', { ...field, type })}
           />
         </Row>
-        <Row label="Its error">
-          <Field
-            label="Its error"
-            placeholder="The layer that says it"
-            value={field.error ?? ''}
-            onSave={(error) => set('field', { ...field, error: error || undefined })}
-          />
-        </Row>
+        <FieldPickers layer={layer} field={field} set={set} />
         <SwitchRow
           label="Select all on entering"
           help="What is written takes the place of what it had"

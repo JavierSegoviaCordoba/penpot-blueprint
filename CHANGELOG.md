@@ -14,4 +14,7 @@
   name of its screen
 - an extension for penpot-cli: the whole file as JSON in both ways, commands for texts, translations,
   clicks, states and any other part, and the same list of what is left to fix
+- what is clicked (tab, checkbox, radio, switch), the variants of a field while writing and with an error,
+  room for a pinned bar, and clicks to screens of other files, listed in the library by
+  `penpot-cli blueprint screens`
 - a notice when a program, as penpot-cli, is writing in the same file

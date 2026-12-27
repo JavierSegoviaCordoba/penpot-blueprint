@@ -7,6 +7,8 @@ import {
   fileKeys,
   Languages,
   type LayerRead,
+  ScreenEntry,
+  screenIdOf,
   stringKeyOf,
   type Translations,
   Translations as TranslationsSchema,
@@ -38,6 +40,8 @@ export interface File {
   libraries: Strings[];
   faults: Fault[];
   seen: Map<string, Seen>;
+  /** The screens of other files, listed in this one or in a library, by the id of their board. */
+  elsewhere: Map<string, ScreenEntry>;
   /** The layers of the screens that say each string. */
   uses: Map<string, Layer[]>;
 }
@@ -74,6 +78,7 @@ export function readFile(raw: RawFile): File {
     faults,
     seen,
     uses,
+    elsewhere: elsewhereOf(raw),
   };
 }
 
@@ -95,6 +100,19 @@ function stringsOf(data: Record<string, string>, faults: Fault[]): Record<string
     else faults.push({ key, why: read.fault });
   }
   return strings;
+}
+
+function elsewhereOf({ data, libraries, id }: RawFile): Map<string, ScreenEntry> {
+  const screens = new Map<string, ScreenEntry>();
+  for (const [key, text] of [data, ...libraries.map((library) => library.data)].flatMap((one) =>
+    Object.entries(one),
+  )) {
+    const board = screenIdOf(key);
+    if (!board || !text) continue;
+    const read = decode(ScreenEntry, text);
+    if ('value' in read && read.value.file !== id) screens.set(board, read.value);
+  }
+  return screens;
 }
 
 export const seenOf = (file: File, layer: Layer): Seen => file.seen.get(layer.id)!;

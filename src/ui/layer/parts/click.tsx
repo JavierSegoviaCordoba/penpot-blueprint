@@ -1,5 +1,5 @@
 import { AppWindow, CircleHelp, ExternalLink, MousePointerClick, Zap } from 'lucide-react';
-import type { Click } from '../../../format';
+import { type Click, type Role, roles } from '../../../format';
 import { Field } from '../../controls/Field';
 import { Segments } from '../../controls/Segments';
 import { ScreenPicker } from '../../shared/ScreenPicker';
@@ -18,21 +18,38 @@ const kinds = [
   { value: 'undecided', label: 'Later', icon: <CircleHelp /> },
 ] as const;
 
+const roleNames: Record<Role, string> = {
+  button: 'Button',
+  tab: 'Tab',
+  checkbox: 'Checkbox',
+  radio: 'Radio',
+  switch: 'Switch',
+};
+
 function ClickPanel({ layer, data, set }: PanelProps) {
   const click = data.click ?? empty.undecided;
+  const role = click.as ?? 'button';
+  const as = click.as && { as: click.as };
   return (
     <>
       <Segments
+        value={role}
+        options={roles.map((value) => ({ value, label: roleNames[value] }))}
+        onChange={(next) => set('click', { ...click, as: next === 'button' ? undefined : next })}
+      />
+      <Segments
         value={click.kind}
         options={[...kinds]}
-        onChange={(kind) => set('click', empty[kind])}
+        onChange={(kind) => set('click', { ...empty[kind], ...as })}
       />
       {click.kind === 'screen' && (
         <ScreenPicker
           key={click.id}
           except={layer.screen}
           value={click.id}
-          onPick={({ id, name }) => set('click', { kind: 'screen', id, name })}
+          onPick={({ id, name, file }) =>
+            set('click', { kind: 'screen', id, name, ...(file && { file }), ...as })
+          }
         />
       )}
       {click.kind === 'action' && (
@@ -41,7 +58,7 @@ function ClickPanel({ layer, data, set }: PanelProps) {
           label="What it does"
           placeholder="Saves the changes and goes back"
           value={click.description}
-          onSave={(description) => set('click', { kind: 'action', description })}
+          onSave={(description) => set('click', { kind: 'action', description, ...as })}
         />
       )}
       {click.kind === 'link' && (
@@ -49,7 +66,7 @@ function ClickPanel({ layer, data, set }: PanelProps) {
           label="Address"
           placeholder="https://example.com/help"
           value={click.url}
-          onSave={(url) => set('click', { kind: 'link', url })}
+          onSave={(url) => set('click', { kind: 'link', url, ...as })}
         />
       )}
       {click.kind === 'undecided' && (

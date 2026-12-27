@@ -364,3 +364,17 @@ button.line:hover {
 .fix-all .small-button {
   flex: none;
 }
+.elsewhere {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  text-align: left;
+}
+.elsewhere:hover {
+  background: var(--hover);
+}
+.elsewhere small {
+  color: var(--soft);
+}
