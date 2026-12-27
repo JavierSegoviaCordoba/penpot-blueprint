@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { LayerData, Translations } from '../src/format';
+import { encodePart, type LayerData, type Translations } from '../src/format';
+import { seenOf } from '../src/model/file';
 import { pluralFormsOf } from '../src/model/plurals';
-import { problemsOf } from '../src/model/problems';
+import { autoFixesOf, problemsOf } from '../src/model/problems';
 import { after, file, layer } from './files';
 
 const groups = (
@@ -48,8 +49,8 @@ describe('what is left to fix', () => {
     const strings = { a: { en: 'Pay', es: 'Pagar' }, b: { en: 'Pay', es: 'Paga' } };
     const read = file({ strings });
     const [problem] = problemsOf(read);
-    expect(problem.fixes.map((fix) => fix.label)).toEqual(['Keep a', 'Keep b']);
-    expect(after(read, problem.fixes[1].writes).strings).toEqual({ b: strings.b });
+    expect(problem.proposals?.map((fix) => fix.label)).toEqual(['Keep a', 'Keep b']);
+    expect(after(read, problem.proposals![1].writes).strings).toEqual({ b: strings.b });
   });
 
   it('is a design whose words changed, and the fix takes them', () => {
@@ -60,7 +61,42 @@ describe('what is left to fix', () => {
     });
     const [problem] = problemsOf(read);
     expect(problem.group).toBe('A key that says another thing');
-    expect(after(read, problem.fixes[0].writes).strings.pay.en).toBe('Pay it');
+    expect(after(read, problem.proposals![0].writes).strings.pay.en).toBe('Pay it');
+  });
+
+  it('is a screen with another name, and its clicks take it, also inside a component', () => {
+    const click = { kind: 'screen' as const, id: 'pay', name: 'Old' };
+    const read = file({
+      layers: [
+        layer({ id: 'main', screen: null, component: 'Button', says: { click } }),
+        layer({ id: 'copy', origins: ['main'], data: { click: encodePart('main', click) } }),
+        layer({ id: 'b', says: { click } }),
+      ],
+    });
+    const problems = problemsOf(read);
+    expect(problems.map((problem) => problem.layers)).toEqual([['main'], ['b']]);
+    const next = after(read, autoFixesOf(problems));
+    expect(seenOf(next, next.layers.get('copy')!).data.click).toEqual({
+      ...click,
+      name: 'Payment',
+    });
+    expect(problemsOf(next)).toEqual([]);
+  });
+
+  it('is a lost key, made again alone only if there is no doubt of what it said', () => {
+    const says = { text: fixed('pay') };
+    const read = file({
+      languages: ['en'],
+      layers: ['a', 'b'].map((id) => layer({ id, words: 'Pay now', says })),
+    });
+    const writes = autoFixesOf(problemsOf(read));
+    expect(writes).toHaveLength(1);
+    expect(problemsOf(after(read, writes))).toEqual([]);
+    const doubt = file({
+      layers: ['a', 'b'].map((id) => layer({ id, words: `Pay ${id}`, says })),
+    });
+    expect(problemsOf(doubt)).toHaveLength(2);
+    expect(autoFixesOf(problemsOf(doubt))).toEqual([]);
   });
 
   it('counts the forms that each language has', () => {

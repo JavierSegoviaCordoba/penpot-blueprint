@@ -1,5 +1,6 @@
+import type { Write } from '../../bridge/messages';
 import type { File } from '../file';
-import { clicksToNowhere, undecidedClicks } from './clicks';
+import { clicksToNowhere, clicksWithOldName, undecidedClicks } from './clicks';
 import { severalStarts } from './keyboard';
 import type { Problem, Rule } from './problem';
 import { unreadable } from './saved';
@@ -12,12 +13,13 @@ import {
   undecidedTexts,
 } from './texts';
 
-export type { Fix, Problem } from './problem';
+export type { Fix, Found, Problem, Rule } from './problem';
 
 /** What is wrong first, and what is only not finished after it. */
-const rules: Rule[] = [
+export const rules: Rule[] = [
   unreadable,
   clicksToNowhere,
+  clicksWithOldName,
   lostStrings,
   textsThatSayAnother,
   textsWithLostPieces,
@@ -30,4 +32,18 @@ const rules: Rule[] = [
   sameTextTwice,
 ];
 
-export const problemsOf = (file: File): Problem[] => rules.flatMap((rule) => rule(file));
+export const problemsOf = (file: File): Problem[] =>
+  rules.flatMap(({ id: rule, group, find }) =>
+    find(file).map((found) => ({
+      ...found,
+      id: [rule, found.layers[0], found.about].filter(Boolean).join(' '),
+      rule,
+      group,
+    })),
+  );
+
+/** All that has only one right answer, as one change. Several problems can have the same answer. */
+export function autoFixesOf(problems: Problem[]): Write[] {
+  const writes = problems.flatMap(({ autoFix }) => autoFix?.writes ?? []);
+  return [...new Map(writes.map((write) => [`${write.target} ${write.key}`, write])).values()];
+}

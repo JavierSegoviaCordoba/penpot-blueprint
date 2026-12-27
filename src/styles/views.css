@@ -348,3 +348,18 @@ button.line:hover {
   background: var(--tint);
   color: var(--ink);
 }
+.fix-all {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--tint);
+}
+.fix-all p {
+  flex: 1;
+  display: grid;
+}
+.fix-all .small-button {
+  flex: none;
+}

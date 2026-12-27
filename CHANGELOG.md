@@ -10,4 +10,8 @@
 - words of a text with their own color, weight or typography by token, painted again with each theme
 - the states of a screen, found among the ones of the file, and all of them side by side
 - a list of what is left to fix, for the selected layer and for the whole file
+- one button that fixes all that has only one right answer: a key that is gone, and a click with the old
+  name of its screen
+- an extension for penpot-cli: the whole file as JSON in both ways, commands for texts, translations,
+  clicks, states and any other part, and the same list of what is left to fix
 - a notice when a program, as penpot-cli, is writing in the same file

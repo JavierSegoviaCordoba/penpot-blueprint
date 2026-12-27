@@ -27,8 +27,8 @@ thing of that copy.
 ### The window
 
 - **This layer**: what the selected layer says, what is left to fix in it, and its JSON.
-- **Whole file**: everything that is left to fix, all the texts and languages, the screens, the
-  clicks, the fields, the lists and the whole JSON.
+- **Whole file**: everything that is left to fix, with a button for all that has only one right answer;
+  all the texts and languages, the screens, the clicks, the fields, the lists and the whole JSON.
 
 ### Texts with several colors
 
@@ -54,6 +54,27 @@ Then, in Penpot, open the plugins with `Ctrl + Alt + P` and install
 The data is the shared plugin data of the file, with the namespace `penpot-blueprint`. See
 [the format](docs/format.md).
 
+[penpot-cli](https://github.com/JavierSegoviaCordoba/penpot-cli) reads and writes it from the command
+line, without the window. Give it the same address as Penpot:
+
+```sh
+penpot-cli extension add http://localhost:4401/manifest.json
+```
+
+| Command                                                             |                                                |
+| ------------------------------------------------------------------- | ---------------------------------------------- |
+| `penpot-cli blueprint json "Shop/App" --out app.json`               | The whole file as one JSON                     |
+| `penpot-cli blueprint put "Shop/App" app.json`                      | The file ends as that JSON                     |
+| `penpot-cli blueprint text "Shop/App" "Payment > title"`            | A fixed text, with a key; or `--data price`    |
+| `penpot-cli blueprint translate "Shop/App" payment.title es "Pago"` | What a text says in a language                 |
+| `penpot-cli blueprint click "Shop/App" "Pay now" --screen Payment`  | What a click does; or `--action`, or `--link`  |
+| `penpot-cli blueprint state "Shop/App" "Trips empty" Empty`         | The state that a board draws                   |
+| `penpot-cli blueprint set "Shop/App" "Trips" scroll vertical`       | Any part of a layer                            |
+| `penpot-cli fixes "Shop/App" --from blueprint`                      | What is left to fix, the same as in the window |
+| `penpot-cli fix "Shop/App" --from blueprint`                        | Writes what has only one right answer          |
+
+A value that Blueprint would not understand is refused, and an open window sees each change at once.
+
 ### Development
 
 ```sh
@@ -67,6 +88,7 @@ npm run format
 | `src/model`  | What a copy inherits, the keys, the pieces of a text, and a file for each kind of problem |
 | `src/plugin` | What runs inside Penpot. It reads and writes, and decides nothing                         |
 | `src/ui`     | The window                                                                                |
+| `src/cli`    | What it adds to penpot-cli: its commands, and the same rules as the window                |
 
 ## License
 

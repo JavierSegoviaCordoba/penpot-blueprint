@@ -35,7 +35,7 @@ export const setPart = <P extends Part>(layer: Layer, part: P, value: LayerData[
 /** The layer is again as its component. */
 export const resetPart = (layer: Layer, part: Part): Write[] => [onLayer(layer, part, null)];
 
-const setString = (file: File, key: string, value: Translations | undefined): Write =>
+export const setString = (file: File, key: string, value: Translations | undefined): Write =>
   onFile(file, fileKeys.string(key), value);
 
 export const setLanguages = (file: File, languages: string[]): Write[] => [
