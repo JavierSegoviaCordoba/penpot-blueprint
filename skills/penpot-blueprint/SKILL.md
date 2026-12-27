@@ -62,6 +62,7 @@ penpot-cli blueprint set "Shop/App" "Calendar > previous" accessibleName "Previo
 - **Every arrow, bell or "..." has a name for screen readers**: what it does, and not what it looks like.
 - **Data and fixed are different things.** An amount, a date or a name of a person is data. A word of the design is fixed, and one of several, as the label of a
   status, is fixed and `--chosen`.
+- **A text that does not fit in another language is a fault of the design.** Mend the component (more lines, an ellipsis, room to grow), and not only the translation.
 - **A key is needed to translate here.** Do not accept all the proposed ones at once: the same word can be two things, as "Open" in a button and in a status.
 - **Do not repeat it** in the name of the layer nor in the annotation of the component.
 
