@@ -1,0 +1,316 @@
+.tabs {
+  margin: 10px 12px;
+  flex: none;
+}
+.tabs button {
+  padding: 8px;
+  font-weight: 600;
+}
+.count {
+  min-width: 18px;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.notice {
+  margin: 0 12px 10px;
+  padding: 8px 8px 8px 12px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+.notice span {
+  flex: 1;
+}
+.title {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 4px 2px 12px;
+}
+.title > div {
+  flex: 1;
+  min-width: 0;
+}
+.title small {
+  overflow-wrap: anywhere;
+}
+.kind {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--tint);
+  color: var(--soft);
+}
+section {
+  padding: 4px;
+  margin-bottom: 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+section.pad {
+  padding: 12px;
+  display: grid;
+  gap: 10px;
+}
+section.warns {
+  background: var(--warn-bg);
+  border-color: transparent;
+}
+section:has(> .fold.warns) {
+  background: var(--warn-bg);
+  border-color: transparent;
+}
+section > h2 {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 10px 5px;
+  color: var(--soft);
+}
+section.pad > h2 {
+  padding: 0;
+}
+.line {
+  width: 100%;
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  text-align: left;
+}
+button.line:hover {
+  background: var(--hover);
+}
+.line > svg {
+  color: var(--soft);
+}
+.line b {
+  font-weight: 500;
+  white-space: nowrap;
+}
+.line > small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.line.two > span:first-child {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.line.two b {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.fold.open {
+  background: var(--bg);
+  border-radius: 10px;
+  margin: 2px 0;
+}
+.fold.open.warns {
+  background: none;
+}
+.fold.open > .line {
+  font-weight: 600;
+}
+.inside {
+  display: grid;
+  gap: 10px;
+  padding: 2px 10px 12px;
+}
+.fold.open .segments,
+.fold.open input,
+.fold.open textarea,
+.fold.open .stepper,
+.fold.open .words {
+  background: var(--panel);
+}
+.fold.open .segments button[aria-pressed='true'] {
+  background: var(--accent);
+}
+.fold.open .words button:hover {
+  background: var(--hover);
+}
+.origin {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.origin button,
+.remove {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.origin button {
+  border: 1px solid var(--edge);
+}
+.origin svg,
+.remove svg {
+  width: 13px;
+  height: 13px;
+}
+.origin button:hover,
+.remove:hover {
+  background: var(--hover);
+}
+.remove {
+  justify-self: start;
+  margin-left: -8px;
+  color: var(--soft);
+}
+.add {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  border: 1px dashed var(--edge);
+  font-weight: 600;
+}
+.add:hover {
+  background: var(--hover);
+}
+.adding {
+  padding: 8px;
+  margin-bottom: 10px;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  display: grid;
+  gap: 2px;
+}
+.adding .search {
+  margin-bottom: 4px;
+}
+.adding .help {
+  padding: 8px;
+}
+.back {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+}
+.back button {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  border: 1px solid var(--edge);
+}
+.back button:hover {
+  background: var(--hover);
+}
+.back h1 {
+  flex: 1;
+}
+.bar {
+  display: grid;
+  gap: 8px;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 0 0 10px;
+  background: var(--frame);
+}
+.filters {
+  display: flex;
+  gap: 6px;
+}
+.filters.wrap {
+  flex-wrap: wrap;
+}
+.filters button {
+  padding: 5px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  color: var(--soft);
+  display: flex;
+  gap: 6px;
+}
+.filters button:hover {
+  background: var(--hover);
+}
+.filters button[aria-pressed='true'] {
+  background: var(--tint);
+  border-color: transparent;
+  color: var(--ink);
+  font-weight: 600;
+}
+.filters span {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.problem b {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.problem > button {
+  width: 100%;
+  display: grid;
+  text-align: left;
+  padding: 7px 10px;
+  border-radius: 9px;
+}
+.problem > button:hover:enabled {
+  background: var(--hover);
+}
+.problem > p {
+  display: grid;
+}
+.problem > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 2px 10px 8px;
+}
+.problem > p + div {
+  padding: 6px 0 0;
+}
+.json {
+  display: grid;
+  gap: 8px;
+}
+.json button {
+  justify-self: end;
+}
+.json pre {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  font:
+    12px/1.5 ui-monospace,
+    Consolas,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.help.more {
+  padding: 8px 10px;
+}
+.line.two small {
+  overflow-wrap: anywhere;
+}

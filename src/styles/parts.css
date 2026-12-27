@@ -1,0 +1,159 @@
+.words {
+  font-size: 17px;
+  line-height: 1.7;
+  padding: 8px 12px;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.words button {
+  padding: 0 2px;
+  margin: 0 -2px;
+  border-radius: 6px;
+}
+.words button:hover,
+.fold.open .words button:hover {
+  background: var(--hover);
+}
+.words button.data {
+  margin: 0;
+  padding: 0 6px;
+  border: 1px dashed var(--edge);
+  font-size: 14px;
+  font-family: ui-monospace, Consolas, monospace;
+}
+.words button.styled {
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+}
+.words button[aria-pressed='true'],
+.fold.open .words button[aria-pressed='true']:hover {
+  background: var(--accent);
+  color: var(--on) !important;
+}
+.piece {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.piece > b {
+  overflow-wrap: anywhere;
+}
+.tip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+  padding: 8px 8px 8px 12px;
+  border-radius: 10px;
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+.tip button {
+  border-color: currentColor;
+}
+.tip button:hover {
+  background: var(--ok);
+  color: var(--panel);
+}
+.languages {
+  display: grid;
+  gap: 8px;
+}
+.language {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.language > input,
+.forms,
+.source {
+  flex: 1;
+  min-width: 0;
+}
+.source {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+}
+.forms {
+  display: grid;
+  gap: 6px;
+}
+.forms label {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  align-items: center;
+}
+.places {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.places button,
+.screens button {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  align-content: start;
+  padding: 6px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.places button:hover,
+.screens button:hover {
+  background: var(--hover);
+  border-color: var(--accent);
+}
+.places b,
+.screens b {
+  font-size: 12px;
+  font-weight: 500;
+}
+.thumb {
+  display: block;
+  width: 64px;
+  aspect-ratio: 9/16;
+  border-radius: 7px;
+  background: var(--tint) top/cover no-repeat;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.screens {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.screens .thumb {
+  width: 100%;
+}
+.screens button[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.chosen {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.chosen > div {
+  flex: 1;
+  display: grid;
+}
+.chosen .thumb {
+  width: 44px;
+}
+.chosen button {
+  padding: 7px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--edge);
+}
+.chosen button:hover {
+  background: var(--hover);
+}

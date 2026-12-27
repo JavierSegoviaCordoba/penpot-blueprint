@@ -1,0 +1,8 @@
+{
+  "name": "Penpot Blueprint",
+  "description": "Says what every layer means: texts, translations, clicks, screens, fields and more",
+  "version": 2,
+  "code": "plugin.js",
+  "icon": "icon.svg",
+  "permissions": ["content:read", "content:write", "library:read"]
+}

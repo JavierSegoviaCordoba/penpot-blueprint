@@ -1,0 +1,153 @@
+import {
+  Braces,
+  Check,
+  Languages,
+  LayoutGrid,
+  MousePointerClick,
+  TriangleAlert,
+} from 'lucide-react';
+import type { LayerData, Part } from '../../format';
+import { type Layer, seenOf, translationsOf, usesOf } from '../../model/file';
+import { isComplete } from '../../model/plurals';
+import { resetPart, setPart } from '../../model/writes';
+import { save } from '../bridge';
+import { keepOpen, useOpened } from '../context';
+import { Fold } from '../shared/Fold';
+import { Json } from '../shared/Json';
+import { Places } from '../shared/Place';
+import { Problems } from '../shared/Problems';
+import { Translations } from '../shared/Translations';
+import { AddPart } from './AddPart';
+import type { PartView } from './part';
+import { parts } from './parts';
+import { Title } from './Title';
+
+export function LayerView() {
+  const { file, selected } = useOpened();
+  const layer = selected.length === 1 ? file.layers.get(selected[0]) : undefined;
+  if (layer) return <OneLayer layer={layer} />;
+  return (
+    <p className="empty">
+      <MousePointerClick />
+      {selected.length > 1 ? 'Select only one layer.' : 'Select a layer: a text, a button…'}
+    </p>
+  );
+}
+
+function OneLayer({ layer }: { layer: Layer }) {
+  const { file, problems } = useOpened();
+  const seen = seenOf(file, layer);
+  const { data } = seen;
+  const wrong = problems.filter((problem) => problem.layers.includes(layer.id));
+  const textKey = data.text?.kind === 'fixed' ? data.text.key : '';
+
+  const set = <P extends Part>(part: P, value: LayerData[P]) => save(setPart(layer, part, value));
+  const reset = (part: Part) => save(resetPart(layer, part));
+  const remove = (part: Part) => (seen.inherited[part] == null ? reset(part) : set(part, null));
+
+  const possible = parts.filter((view) => view.fits(layer) || seen.own.has(view.part));
+  const shown = possible.filter((view) => !view.start || data[view.part] != null);
+  const row = ({ part, name, icon, summary, startsOpen, start, Panel }: PartView) => (
+    <Fold
+      key={part}
+      id={part}
+      icon={icon}
+      name={name}
+      startsOpen={startsOpen}
+      summary={summary(data, layer, file)}
+      from={
+        layer.origins.length
+          ? {
+              component: layer.component,
+              inherits: seen.inherited[part] != null,
+              own: seen.own.has(part),
+              onReset: () => reset(part),
+            }
+          : undefined
+      }
+      onRemove={start && (() => remove(part))}
+    >
+      <Panel layer={layer} data={data} set={set} />
+    </Fold>
+  );
+
+  return (
+    <>
+      <Title layer={layer}>
+        {!wrong.length && (
+          <span className="chip">
+            <Check />
+            Ready
+          </span>
+        )}
+      </Title>
+      {wrong.length > 0 && (
+        <section>
+          <Fold
+            id="fix"
+            icon={<TriangleAlert />}
+            name="To fix"
+            summary={<span className="count">{wrong.length}</span>}
+            startsOpen
+            warns
+          >
+            <Problems list={wrong} here />
+          </Fold>
+        </section>
+      )}
+      {(shown.length > 0 || textKey) && (
+        <section>
+          {shown.map(row)}
+          {textKey && translationsOf(file, textKey) && <TextRows textKey={textKey} />}
+        </section>
+      )}
+      <AddPart
+        key={layer.id}
+        options={possible.filter((view) => !shown.includes(view))}
+        onAdd={(view) => {
+          keepOpen(view.part);
+          set(view.part, view.start!(layer));
+        }}
+      />
+      <section>
+        <Fold id="json" icon={<Braces />} name="JSON" summary="Of this layer">
+          <Json
+            value={{
+              [layer.id]: ownOf(seen),
+              ...(textKey && { strings: { [textKey]: translationsOf(file, textKey) } }),
+            }}
+          />
+        </Fold>
+      </section>
+    </>
+  );
+}
+
+const ownOf = ({ data, own }: { data: LayerData; own: Set<Part> }) =>
+  Object.fromEntries([...own].map((part) => [part, data[part]]));
+
+/** What the string of a text says in each language, and where else it is said. */
+function TextRows({ textKey }: { textKey: string }) {
+  const { file } = useOpened();
+  const words = translationsOf(file, textKey) ?? {};
+  const missing = file.languages.filter((language) => !isComplete(language, words[language]));
+  const uses = usesOf(file, textKey);
+  return (
+    <>
+      <Fold
+        id="languages"
+        icon={<Languages />}
+        name="Languages"
+        summary={missing.length ? `Missing: ${missing.join(', ')}` : file.languages.join(' · ')}
+        startsOpen
+      >
+        <Translations textKey={textKey} />
+      </Fold>
+      {uses.length > 1 && (
+        <Fold id="uses" icon={<LayoutGrid />} name="Used in" summary={`${uses.length} places`}>
+          <Places layers={uses} />
+        </Fold>
+      )}
+    </>
+  );
+}

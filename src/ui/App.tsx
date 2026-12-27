@@ -1,0 +1,56 @@
+import { Files, Layers, LoaderCircle, X } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { readFile } from '../model/file';
+import { problemsOf } from '../model/problems';
+import { usePenpot } from './bridge';
+import { type Opened, OpenedContext, type Tab, TabContext } from './context';
+import { FileView } from './file/FileView';
+import { LayerView } from './layer/LayerView';
+import { usePaint } from './usePaint';
+
+/** Two tabs and never more: the layer that is selected, and the whole file. */
+export function App() {
+  const { raw, selected, toRead, conflict, dismiss } = usePenpot();
+  const [tab, setTab] = useState<Tab>('layer');
+  const file = useMemo(() => raw && readFile(raw), [raw]);
+  const problems = useMemo(() => (file ? problemsOf(file) : []), [file]);
+  const opened = useMemo<Opened | undefined>(
+    () => file && { file, problems, selected },
+    [file, problems, selected],
+  );
+  usePaint(file);
+  if (!opened) return <p className="empty">Reading the file…</p>;
+  return (
+    <OpenedContext value={opened}>
+      <TabContext value={setTab}>
+        <nav className="segments tabs">
+          <button aria-pressed={tab === 'layer'} onClick={() => setTab('layer')}>
+            <Layers />
+            This layer
+          </button>
+          <button aria-pressed={tab === 'file'} onClick={() => setTab('file')}>
+            <Files />
+            Whole file
+            {toRead > 0 && (
+              <LoaderCircle className="spins" aria-label={`Reading ${toRead} pages`} />
+            )}
+            {problems.length > 0 && (
+              <span className="count" title="To fix">
+                {problems.length}
+              </span>
+            )}
+          </button>
+        </nav>
+        {conflict && (
+          <div className="notice" role="status">
+            <span>Somebody else changed it first. This is what the file says now.</span>
+            <button className="icon" aria-label="Close" onClick={dismiss}>
+              <X />
+            </button>
+          </div>
+        )}
+        <main key={tab}>{tab === 'layer' ? <LayerView key={selected[0]} /> : <FileView />}</main>
+      </TabContext>
+    </OpenedContext>
+  );
+}

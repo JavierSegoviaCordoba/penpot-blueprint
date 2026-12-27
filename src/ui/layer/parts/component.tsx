@@ -1,0 +1,158 @@
+import { Calendar, Compass, PanelTop, PencilRuler, Smartphone, SquareStack } from 'lucide-react';
+import { Field } from '../../controls/Field';
+import { Row, Select } from '../../controls/Row';
+import { Segments } from '../../controls/Segments';
+import { CheckRow } from '../../controls/Switch';
+import { isBoard, isComponent, isMain, type PartView } from '../part';
+
+const systems = [
+  { value: 'material', label: 'Material', help: 'On Android' },
+  { value: 'apple', label: 'Apple', help: 'On iOS' },
+] as const;
+
+export const native: PartView = {
+  part: 'native',
+  name: 'Native component',
+  icon: <Smartphone />,
+  fits: isMain,
+  start: () => ['material', 'apple'],
+  summary: ({ native }) =>
+    systems
+      .filter(({ value }) => native?.includes(value))
+      .map(({ label }) => label)
+      .join(' · '),
+  Panel: ({ data, set }) => {
+    const native = data.native ?? [];
+    return (
+      <>
+        <p className="help">
+          The component of the system takes the place of this drawing. The drawing stays in the
+          systems that are not marked, on the web and on a computer.
+        </p>
+        {systems.map(({ value, label, help }) => (
+          <CheckRow
+            key={value}
+            label={label}
+            help={help}
+            on={native.includes(value)}
+            onChange={(on) => {
+              const next = on ? [...native, value] : native.filter((one) => one !== value);
+              set('native', next.length ? next : null);
+            }}
+          />
+        ))}
+      </>
+    );
+  },
+};
+
+export const responsive: PartView = {
+  part: 'responsive',
+  name: 'Responsive',
+  icon: <SquareStack />,
+  fits: (layer) => isMain(layer) && layer.variants.length > 1,
+  start: (layer) => ({ variant: layer.variants[0] }),
+  summary: ({ responsive }) => responsive?.variant ?? '',
+  Panel: ({ layer, data, set }) => (
+    <>
+      <p className="help">The variant that is this same component drawn for less room.</p>
+      <Row label="Variant">
+        <Select
+          label="Variant"
+          value={data.responsive?.variant ?? ''}
+          options={layer.variants.map((value) => ({ value, label: value }))}
+          onChange={(variant) => set('responsive', { variant })}
+        />
+      </Row>
+    </>
+  ),
+};
+
+export const calendar: PartView = {
+  part: 'calendar',
+  name: 'Calendar',
+  icon: <Calendar />,
+  fits: (layer) => isComponent(layer) || isBoard(layer),
+  start: () => ({ view: 'month' }),
+  summary: ({ calendar }) => calendar?.view ?? '',
+  Panel: ({ data, set }) => (
+    <>
+      <p className="help">The app puts the real days. The ones of the design are samples.</p>
+      <Row label="It shows">
+        <Select
+          label="It shows"
+          value={data.calendar?.view ?? 'month'}
+          options={[
+            { value: 'month', label: 'A month' },
+            { value: 'week', label: 'A week' },
+            { value: 'months', label: 'The months of a year' },
+            { value: 'year', label: 'All the months, one after another' },
+          ]}
+          onChange={(view) => set('calendar', { view })}
+        />
+      </Row>
+    </>
+  ),
+};
+
+export const custom: PartView = {
+  part: 'custom',
+  name: 'Made by hand',
+  icon: <PencilRuler />,
+  fits: (layer) => layer.picture || isBoard(layer),
+  start: (layer) => ({ name: layer.name }),
+  summary: ({ custom }) => custom?.name ?? '',
+  Panel: ({ data, set }) => (
+    <>
+      <p className="help">
+        Somebody writes its code, as a map or a QR code. The drawing says where it is and its size.
+      </p>
+      <Row label="Name">
+        <Field
+          label="Name of what is made by hand"
+          value={data.custom?.name ?? ''}
+          onSave={(name) => set('custom', { name })}
+        />
+      </Row>
+    </>
+  ),
+};
+
+export const navigation: PartView = {
+  part: 'navigation',
+  name: 'Navigation',
+  icon: <Compass />,
+  fits: isBoard,
+  start: () => true,
+  summary: () => 'It stays between screens',
+  Panel: () => (
+    <p className="help">
+      A menu or a bar of tabs: it stays in its place when the screen changes, also in the ones that
+      are under construction.
+    </p>
+  ),
+};
+
+export const systemBar: PartView = {
+  part: 'systemBar',
+  name: 'System bar',
+  icon: <PanelTop />,
+  fits: isBoard,
+  start: () => 'status',
+  summary: ({ systemBar }) => (systemBar === 'navigation' ? 'Navigation, below' : 'Status, above'),
+  Panel: ({ data, set }) => (
+    <>
+      <p className="help">
+        The phone draws it: the app leaves its room free, and the tests use its height.
+      </p>
+      <Segments
+        value={data.systemBar ?? undefined}
+        options={[
+          { value: 'status', label: 'Status, above' },
+          { value: 'navigation', label: 'Navigation, below' },
+        ]}
+        onChange={(value) => set('systemBar', value)}
+      />
+    </>
+  ),
+};

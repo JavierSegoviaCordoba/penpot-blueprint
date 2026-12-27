@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { seenOf, usesOf } from '../src/model/file';
 import { suggestKey } from '../src/model/keys';
-import { chooseKey, mergeKeys, renameKey, setPart } from '../src/model/writes';
+import {
+  chooseKey,
+  mergeKeys,
+  renameKey,
+  setPart,
+  setPieces,
+  setPlural,
+} from '../src/model/writes';
 import { after, file, layer } from './files';
 
 const fixed = (key: string) => ({ text: { kind: 'fixed' as const, key } });
@@ -78,5 +85,57 @@ describe('the keys', () => {
     const next = after(read, renameKey(read, 'a', 'payment.pay_now'));
     expect(next.strings).toEqual({ 'payment.pay_now': pay });
     expect(seenOf(next, next.layers.get('a')!).data.text).toMatchObject({ key: 'payment.pay_now' });
+  });
+});
+
+describe('the pieces of a text', () => {
+  const words = 'Hi Jane, see you soon';
+  const start = file({
+    layers: ['a', 'b'].map((id) => layer({ id, words, says: id === 'a' ? fixed('home.hi') : {} })),
+    strings: { 'home.hi': { en: words, es: 'Hola {name}' } },
+  });
+  const jane = { name: 'name', words: 'Jane', data: true as const };
+  const textOf = (read: typeof start, id: string) => {
+    const { text } = seenOf(read, read.layers.get(id)!).data;
+    return text?.kind === 'fixed' ? text : undefined;
+  };
+
+  it('change the string with them, and not a key that somebody chose', () => {
+    const next = after(
+      start,
+      setPieces(start, start.layers.get('a')!, fixed('home.hi').text, [jane]),
+    );
+    expect(next.strings['home.hi']).toEqual({ en: 'Hi {name}, see you soon', es: 'Hola {name}' });
+    expect(textOf(next, 'a')).toEqual({ ...fixed('home.hi').text, pieces: [jane] });
+  });
+
+  it('change a key that was only proposed, and never add a number to it', () => {
+    let read = file({
+      layers: [layer({ id: 'a', words, says: fixed('home.hi_jane_see_you') })],
+      strings: { 'home.hi_jane_see_you': { en: words } },
+    });
+    for (const name of ['jane', 'name', 'who']) {
+      const pieces = [{ ...jane, name }];
+      read = after(read, setPieces(read, read.layers.get('a')!, textOf(read, 'a')!, pieces));
+    }
+    expect(read.strings).toEqual({ 'home.hi_see_you_soon': { en: 'Hi {who}, see you soon' } });
+  });
+
+  it('are the same in all the layers that say that string', () => {
+    const read = file({
+      layers: ['a', 'b'].map((id) => layer({ id, words, says: fixed('home.hi') })),
+      strings: { 'home.hi': { en: words } },
+    });
+    const next = after(read, setPieces(read, read.layers.get('a')!, fixed('home.hi').text, [jane]));
+    expect(textOf(next, 'b')?.pieces).toEqual([jane]);
+  });
+});
+
+describe('a text that changes with the number', () => {
+  it('keeps what it said, and goes back to one text', () => {
+    const read = file({ strings: { seats: { en: '{count} seats', es: '{count} plazas' } } });
+    const plural = after(read, setPlural(read, 'seats', true));
+    expect(plural.strings.seats.es).toEqual({ one: '', other: '{count} plazas' });
+    expect(after(plural, setPlural(plural, 'seats', false)).strings).toEqual(read.strings);
   });
 });
