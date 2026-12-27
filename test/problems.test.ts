@@ -30,9 +30,18 @@ describe('what is left to fix', () => {
     ['Texts whose key is gone', { id: 'a', words: 'Pay now', text: fixed('gone') }],
     ['Clicks that do nothing', { id: 'a', click: { kind: 'undecided' as const } }],
     ['Clicks that do nothing', { id: 'a', click: { kind: 'action' as const, description: ' ' } }],
+    ['Clicks that do nothing', { id: 'a', click: { kind: 'outside' as const, name: '' } }],
+    ['Screens that are not drawn yet', { id: 'a', click: { kind: 'missing' as const } }],
     [
       'Clicks to a screen that is gone',
       { id: 'a', click: { kind: 'screen' as const, id: 'x', name: 'Old' } },
+    ],
+    [
+      'Clicks to a screen that is gone',
+      {
+        id: 'a',
+        click: { kind: 'outside' as const, name: 'Help center', back: { id: 'x', name: 'Old' } },
+      },
     ],
   ])('%s', (group, sample) => {
     expect(groups([sample])).toEqual([group]);
@@ -115,6 +124,37 @@ describe('what is left to fix', () => {
     read.raw.data['screen:far'] = JSON.stringify(entry);
     const listed = readFile(read.raw);
     expect(problemsOf(listed).map((problem) => problem.autoFix?.label)).toEqual(['Use Payments']);
+  });
+
+  it('is a click that comes back to a screen with another name', () => {
+    const click = {
+      kind: 'outside' as const,
+      name: 'Help center',
+      back: { id: 'pay', name: 'Old' },
+    };
+    const read = file({ layers: [layer({ id: 'a', says: { click } })] });
+    const next = after(read, autoFixesOf(problemsOf(read)));
+    expect(seenOf(next, next.layers.get('a')!).data.click).toEqual({
+      ...click,
+      back: { id: 'pay', name: 'Payment' },
+    });
+  });
+
+  it('is a screen that was not drawn, until the click goes to its board', () => {
+    const click = { kind: 'missing' as const, name: 'Payment', as: 'tab' as const };
+    const read = file({
+      layers: [layer({ id: 'a', says: { click } }), layer({ id: 'pay', name: 'Payment' })],
+    });
+    const [problem] = problemsOf(read);
+    expect(problem.proposals?.map((fix) => fix.label)).toEqual(['Go to Payment']);
+    const next = after(read, problem.proposals![0].writes);
+    expect(seenOf(next, next.layers.get('a')!).data.click).toEqual({
+      kind: 'screen',
+      id: 'pay',
+      name: 'Payment',
+      as: 'tab',
+    });
+    expect(problemsOf(next)).toEqual([]);
   });
 
   it('counts the forms that each language has', () => {

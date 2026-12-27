@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { Click } from './click';
-import { Calendar, Custom, Native, Responsive, SystemBar } from './component';
+import { Calendar, Custom, Native, Notice, Responsive, SystemBar } from './component';
 import { FieldData, Keyboard } from './field';
 import { Effects, List, Picture, Scroll } from './look';
 import { ScreenData } from './screen';
@@ -27,6 +27,7 @@ export const partSchemas = {
   calendar: Calendar,
   custom: Custom,
   navigation: z.literal(true),
+  notice: Notice,
   systemBar: SystemBar,
   responsive: Responsive,
   description: z.string(),

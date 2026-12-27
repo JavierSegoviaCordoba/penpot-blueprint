@@ -1,8 +1,9 @@
-import { Keyboard as KeyboardIcon, TextCursorInput } from 'lucide-react';
-import { type FieldData, fieldTypes, type Keyboard } from '../../../format';
+import { TextCursorInput } from 'lucide-react';
+import { type FieldData, fieldTypes } from '../../../format';
 import { Row, Select } from '../../controls/Row';
 import { FieldPickers } from './fieldPickers';
 import { SwitchRow } from '../../controls/Switch';
+import { TokenPicker } from '../../shared/TokenPicker';
 import { isBoard, isScreen, type PartView } from '../part';
 
 const typeNames: Record<FieldData['type'], string> = {
@@ -38,6 +39,15 @@ export const field: PartView = {
           />
         </Row>
         <FieldPickers layer={layer} field={field} set={set} />
+        {(field.focusedVariant || field.duration) && (
+          <TokenPicker
+            label="It changes in"
+            type="number"
+            none="As the other clicks"
+            value={field.duration}
+            onPick={(duration) => set('field', { ...field, duration })}
+          />
+        )}
         <SwitchRow
           label="Select all on entering"
           help="What is written takes the place of what it had"
@@ -47,58 +57,3 @@ export const field: PartView = {
       </>
     ),
 };
-
-const enter = { none: 'As always', next: 'Goes to the next field', submit: 'Presses the button' };
-
-export const keyboard: PartView = {
-  part: 'keyboard',
-  name: 'Keyboard',
-  icon: <KeyboardIcon />,
-  fits: (layer) => isBoard(layer) && !isScreen(layer),
-  group: 'behaves',
-  start: () => ({}),
-  summary: ({ keyboard }) => summaryOf(keyboard ?? {}),
-  Panel: ({ data: { keyboard }, set }) => {
-    const change = (next: Keyboard) => set('keyboard', { ...keyboard, ...next });
-    return (
-      <>
-        <SwitchRow
-          label="The focus starts here"
-          on={!!keyboard?.startsHere}
-          onChange={(on) => change({ startsHere: on || undefined })}
-        />
-        <Row label="Enter">
-          <Select
-            label="Enter"
-            value={keyboard?.enter ?? 'none'}
-            options={Object.entries(enter).map(([value, label]) => ({
-              value: value as keyof typeof enter,
-              label,
-            }))}
-            onChange={(value) => change({ enter: value === 'none' ? undefined : value })}
-          />
-        </Row>
-        <SwitchRow
-          label="The arrows change its number"
-          on={!!keyboard?.arrowsStep}
-          onChange={(on) => change({ arrowsStep: on || undefined })}
-        />
-        <SwitchRow
-          label="Tab does not stop here"
-          on={!!keyboard?.tabSkips}
-          onChange={(on) => change({ tabSkips: on || undefined })}
-        />
-      </>
-    );
-  },
-};
-
-function summaryOf({ startsHere, enter: key, arrowsStep, tabSkips }: Keyboard): string {
-  const said = [
-    startsHere && 'Starts here',
-    key && `Enter: ${enter[key].toLowerCase()}`,
-    arrowsStep && 'Arrows',
-    tabSkips && 'No Tab',
-  ];
-  return said.filter(Boolean).join(' · ') || 'As always';
-}

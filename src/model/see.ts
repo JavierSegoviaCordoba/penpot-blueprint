@@ -38,5 +38,6 @@ function ownOf({ read }: Pick<Layer, 'read'>, origins: string[]): LayerData {
 /** A copy that says other words is as fixed as its component, but it needs its own string. */
 function withOtherWords(data: LayerData): LayerData {
   if (data.text?.kind !== 'fixed') return data;
-  return { ...data, text: { kind: 'fixed', key: '' } };
+  const { chosen } = data.text;
+  return { ...data, text: { kind: 'fixed', key: '', ...(chosen && { chosen }) } };
 }

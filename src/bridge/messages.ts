@@ -38,7 +38,7 @@ export interface Board {
 
 export interface Token {
   name: string;
-  type: 'color' | 'typography' | 'fontWeights';
+  type: 'color' | 'typography' | 'fontWeights' | 'number';
   value: string;
 }
 

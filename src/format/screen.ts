@@ -6,12 +6,12 @@ export const ScreenData = z.strictObject({
   name: z.string(),
   /** The windows that this board is drawn for. */
   size: z.enum(['narrow', 'wide', 'both']),
-  opens: z.enum(['page', 'dialog', 'sheet', 'panel', 'menu']),
+  opens: z.enum(['page', 'dialog', 'sheet', 'panel', 'drawer', 'menu']),
   title: z.string().optional(),
   /** The state that it draws of that screen, as `Empty` or `Failed`. */
   state: z.string().optional(),
-  /** Something outside the app opens it, as a link of an email. */
-  outside: z.literal(true).optional(),
+  /** Something outside the app opens it: what it is, as `A link of an email`, or only `true`. */
+  outside: z.union([z.literal(true), z.string().min(1)]).optional(),
   /** The app draws only its navigation and a notice. */
   underConstruction: z.literal(true).optional(),
 });

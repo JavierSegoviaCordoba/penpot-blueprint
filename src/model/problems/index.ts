@@ -1,6 +1,6 @@
 import type { Write } from '../../bridge/messages';
 import type { File } from '../file';
-import { clicksToNowhere, clicksWithOldName, undecidedClicks } from './clicks';
+import { clicksToDraw, clicksToNowhere, clicksWithOldName, undecidedClicks } from './clicks';
 import { severalStarts } from './keyboard';
 import type { Problem, Rule } from './problem';
 import { unreadable } from './saved';
@@ -26,6 +26,7 @@ export const rules: Rule[] = [
   translationsWithoutPieces,
   severalStarts,
   undecidedClicks,
+  clicksToDraw,
   undecidedTexts,
   textsWithoutKey,
   notTranslated,

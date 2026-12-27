@@ -1,4 +1,12 @@
-import { Calendar, Compass, PanelTop, PencilRuler, Smartphone, SquareStack } from 'lucide-react';
+import {
+  Calendar,
+  Compass,
+  Construction,
+  PanelTop,
+  PencilRuler,
+  Smartphone,
+  SquareStack,
+} from 'lucide-react';
 import { Field } from '../../controls/Field';
 import { Row, Select } from '../../controls/Row';
 import { Segments } from '../../controls/Segments';
@@ -136,6 +144,22 @@ export const navigation: PartView = {
     <p className="help">
       A menu or a bar of tabs: it stays in its place when the screen changes, also in the ones that
       are under construction.
+    </p>
+  ),
+};
+
+export const notice: PartView = {
+  part: 'notice',
+  name: 'Under construction notice',
+  icon: <Construction />,
+  fits: isMain,
+  group: 'is',
+  start: () => 'underConstruction',
+  summary: () => '',
+  Panel: () => (
+    <p className="help">
+      The screens under construction show it in the place of what is not made yet. Only one
+      component of the project is it.
     </p>
   ),
 };

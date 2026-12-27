@@ -1,11 +1,13 @@
 import { AppWindow } from 'lucide-react';
 import type { ScreenData } from '../../../format';
+import { openersOf } from '../../../model/names';
 import { screenOf } from '../../../model/screens';
 import { useOpened } from '../../context';
 import { Field } from '../../controls/Field';
 import { Row, Select } from '../../controls/Row';
 import { Segments } from '../../controls/Segments';
 import { SwitchRow } from '../../controls/Switch';
+import { NamePicker } from '../../shared/NamePicker';
 import { StatePicker, States } from '../States';
 import { isScreen, type PanelProps, type PartView } from '../part';
 
@@ -19,11 +21,13 @@ const opens: Record<ScreenData['opens'], string> = {
   dialog: 'As a dialog',
   sheet: 'As a sheet, from below',
   panel: 'As a side panel',
+  drawer: 'As a drawer, from the start side',
   menu: 'As a menu, next to its button',
 };
 
 function ScreenPanel({ layer, set }: PanelProps) {
-  const screen = screenOf(useOpened().file, layer);
+  const { file } = useOpened();
+  const screen = screenOf(file, layer);
   const change = (next: Partial<ScreenData>) => {
     const all = Object.entries({ ...screen, ...next }).filter(([, value]) => value);
     set('screen', Object.fromEntries(all) as ScreenData);
@@ -69,6 +73,17 @@ function ScreenPanel({ layer, set }: PanelProps) {
         on={!!screen.outside}
         onChange={(on) => change({ outside: on || undefined })}
       />
+      {screen.outside && (
+        <Row label="By">
+          <NamePicker
+            label="What opens it"
+            none="Nobody has said it"
+            value={screen.outside === true ? '' : screen.outside}
+            names={openersOf(file).map((value) => ({ value }))}
+            onPick={(name) => change({ outside: name || true })}
+          />
+        </Row>
+      )}
       <SwitchRow
         label="Under construction"
         help="Only its navigation and a notice are made"

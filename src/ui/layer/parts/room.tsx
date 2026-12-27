@@ -2,6 +2,7 @@ import { RectangleHorizontal } from 'lucide-react';
 import type { Room } from '../../../format';
 import { Row, Select } from '../../controls/Row';
 import { Stepper } from '../../controls/Stepper';
+import { TokenPicker } from '../../shared/TokenPicker';
 import { isText, type PartView } from '../part';
 
 const tooLong: Record<Room['tooLong'], string> = {
@@ -37,9 +38,18 @@ export const room: PartView = {
               value: value as Room['tooLong'],
               label,
             }))}
-            onChange={(next) => set('room', { ...room, tooLong: next })}
+            onChange={(next) => set('room', { lines: room.lines, tooLong: next })}
           />
         </Row>
+        {room.tooLong === 'shrink' && (
+          <TokenPicker
+            label="As small as"
+            type="typography"
+            none="The smallest typography"
+            value={room.smallest}
+            onPick={(smallest) => set('room', { ...room, smallest })}
+          />
+        )}
       </>
     ),
 };

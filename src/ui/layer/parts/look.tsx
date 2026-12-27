@@ -1,10 +1,11 @@
 import { Image, Sparkles } from 'lucide-react';
 import type { Effects } from '../../../format';
+import type { Layer } from '../../../model/file';
 import { Field } from '../../controls/Field';
 import { Row, Select } from '../../controls/Row';
 import { Segments } from '../../controls/Segments';
 import { SwitchRow } from '../../controls/Switch';
-import { isScreen, isText, type PartView } from '../part';
+import { isMain, isScreen, isText, type PartView } from '../part';
 
 export const picture: PartView = {
   part: 'picture',
@@ -38,7 +39,18 @@ export const picture: PartView = {
   ),
 };
 
-const glows = { none: 'None', reflection: 'The picture, blurred', color: 'Its main color' };
+const glows = {
+  none: 'None',
+  reflection: 'The picture, blurred',
+  color: 'Its main color',
+  shadow: 'The color of its picture, in all of its shadow',
+};
+/** The shadow of the whole component can have the color of the picture that is inside. */
+const glowsOf = (layer: Layer) =>
+  optionsOf(glows).filter(({ value }) => {
+    if (value === 'none') return true;
+    return value === 'shadow' ? isMain(layer) : layer.picture;
+  });
 const appears = { none: 'At once', fade: 'Fades in', slide: 'Slides in', grow: 'Grows' };
 const optionsOf = <T extends string>(names: Record<T, string>) =>
   Object.entries(names).map(([value, label]) => ({ value: value as T, label: label as string }));
@@ -65,12 +77,12 @@ export const effects: PartView = {
           on={!!effects.spins}
           onChange={(on) => change({ spins: on || undefined })}
         />
-        {layer.picture && (
+        {(layer.picture || isMain(layer)) && (
           <Row label="Glow">
             <Select
               label="Glow"
               value={effects.glow ?? 'none'}
-              options={optionsOf(glows)}
+              options={glowsOf(layer)}
               onChange={(glow) => change({ glow: glow === 'none' ? undefined : glow })}
             />
           </Row>

@@ -69,7 +69,8 @@ export function setPieces(file: File, layer: Layer, text: FixedText, pieces: Pie
   const proposed =
     !others.length && text.key && text.key === suggestKey(file, layer, before, text.key);
   const key = proposed ? suggestKey(file, layer, now, text.key) : text.key;
-  const next: FixedText = { kind: 'fixed', key, ...(pieces.length > 0 && { pieces }) };
+  const { pieces: _, ...rest } = text;
+  const next: FixedText = { ...rest, key, ...(pieces.length > 0 && { pieces }) };
   const writes = [layer, ...others].flatMap((one) => setPart(one, 'text', next));
   const said = file.strings[text.key];
   if (!said) return writes;

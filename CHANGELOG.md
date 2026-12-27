@@ -17,4 +17,12 @@
 - what is clicked (tab, checkbox, radio, switch), the variants of a field while writing and with an error,
   room for a pinned bar, and clicks to screens of other files, listed in the library by
   `penpot-cli blueprint screens`
+- clicks that leave the app, and come back to a screen or not, and clicks to a screen that is not drawn
+  yet, whose names are picked among the ones of the file
+- texts that are one of several, and the app chooses which one
+- the smallest typography of a text that gets smaller, and the time that a field takes to change, by token
+- what each key does in a field, besides Enter and the arrows
+- the drawer as a way to open a screen, and what opens a screen from outside
+- the component that is the notice of the screens under construction, and the shadow of a component with
+  the color of its picture
 - a notice when a program, as penpot-cli, is writing in the same file

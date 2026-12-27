@@ -28,30 +28,63 @@ look. A translation has to have the same ones, in any order.
 
 Each part is a key, and its value is `{ "of": "<the id of the layer>", "value": … }`.
 
-| Key           | Value                                                                                                                                                                                                                                                 |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `text`        | `{ "kind": "fixed", "key": "payment.pay_now" }` or `{ "kind": "data", "name": "price" }`                                                                                                                                                              |
-| `room`        | `{ "lines": 1, "tooLong": "ellipsis" }`, or `shrink` or `icon`                                                                                                                                                                                        |
-| `click`       | `{ "kind": "screen", "id": "…", "name": "Payment" }`, `{ "kind": "action", "description": "…" }`, `{ "kind": "link", "url": "…" }` or `{ "kind": "undecided" }`; `as`: `tab`, `checkbox`, `radio`, `switch`; `file` when the screen is of another one |
-| `list`        | `{ "name": "trips" }`                                                                                                                                                                                                                                 |
-| `scroll`      | `"vertical"` or `"horizontal"`                                                                                                                                                                                                                        |
-| `screen`      | `{ "name": "Trips", "size": "narrow", "opens": "page" }`, and `title`, `state`, `outside`, `underConstruction`                                                                                                                                        |
-| `field`       | `{ "type": "email" }`, and `error`, `focusedVariant`, `errorVariant`, `selectAll`                                                                                                                                                                     |
-| `keyboard`    | `startsHere`, `enter`: `next` or `submit`, `arrowsStep`, `tabSkips`                                                                                                                                                                                   |
-| `effects`     | `spins`, `glow`: `reflection` or `color`, `appears`: `fade`, `slide` or `grow`                                                                                                                                                                        |
-| `picture`     | `{ "kind": "fixed" }` or `{ "kind": "data", "name": "photo" }`                                                                                                                                                                                        |
-| `native`      | `["material", "apple"]`, or one of them                                                                                                                                                                                                               |
-| `calendar`    | `{ "view": "month" }`, or `week`, `months` or `year`                                                                                                                                                                                                  |
-| `custom`      | `{ "name": "route map" }`                                                                                                                                                                                                                             |
-| `navigation`  | `true`                                                                                                                                                                                                                                                |
-| `systemBar`   | `"status"`, `"navigation"` or `"pinned"`                                                                                                                                                                                                              |
-| `responsive`  | `{ "variant": "size = compact" }`                                                                                                                                                                                                                     |
-| `description` | `"…"`                                                                                                                                                                                                                                                 |
+| Key           | Value                                                                                                                                                                                                                                                                                                                    |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `text`        | `{ "kind": "fixed", "key": "payment.pay_now" }` or `{ "kind": "data", "name": "price" }`. A fixed one with `"chosen": true` is one of several strings, and the app chooses which one, as the label of a status                                                                                                           |
+| `room`        | `{ "lines": 1, "tooLong": "ellipsis" }`, or `shrink` or `icon`. With `shrink`, `smallest` is the token of the smallest typography; without it, it is the smallest one of the file                                                                                                                                        |
+| `click`       | What a click does, [below](#a-click); `as`: `tab`, `checkbox`, `radio`, `switch`                                                                                                                                                                                                                                         |
+| `list`        | `{ "name": "trips" }`                                                                                                                                                                                                                                                                                                    |
+| `scroll`      | `"vertical"` or `"horizontal"`                                                                                                                                                                                                                                                                                           |
+| `screen`      | `{ "name": "Trips", "size": "narrow", "opens": "page" }`, and `title`, `state`, `outside`, `underConstruction`. It `opens` as a `page`, `dialog`, `sheet`, `panel` (at the end side), `drawer` (at the start side) or `menu`. `outside` is what opens it from outside the app, as `"A link of an email"`, or only `true` |
+| `field`       | `{ "type": "email" }`, and `error`, `focusedVariant`, `errorVariant`, `duration`, `selectAll`. `duration` is the number token with the milliseconds that the change to those variants takes                                                                                                                              |
+| `keyboard`    | `startsHere`, `enter`: `next` or `submit`, `arrowsStep`, `tabSkips`, and `keys`, [below](#the-keys-of-a-field)                                                                                                                                                                                                           |
+| `effects`     | `spins`, `glow`: `reflection`, `color` or `shadow`, `appears`: `fade`, `slide` or `grow`. With `shadow`, in a component, all of its shadow has the main color of its picture                                                                                                                                             |
+| `picture`     | `{ "kind": "fixed" }` or `{ "kind": "data", "name": "photo" }`                                                                                                                                                                                                                                                           |
+| `native`      | `["material", "apple"]`, or one of them                                                                                                                                                                                                                                                                                  |
+| `calendar`    | `{ "view": "month" }`, or `week`, `months` or `year`                                                                                                                                                                                                                                                                     |
+| `custom`      | `{ "name": "route map" }`                                                                                                                                                                                                                                                                                                |
+| `navigation`  | `true`                                                                                                                                                                                                                                                                                                                   |
+| `notice`      | `"underConstruction"`: what the screens under construction show in the place of what is not made. Only one component is it                                                                                                                                                                                               |
+| `systemBar`   | `"status"`, `"navigation"` or `"pinned"`                                                                                                                                                                                                                                                                                 |
+| `responsive`  | `{ "variant": "size = compact" }`                                                                                                                                                                                                                                                                                        |
+| `description` | `"…"`                                                                                                                                                                                                                                                                                                                    |
 
 The exact values are in [`src/format`](../src/format).
 
 A board without `screen` is a page with the name of the board: `narrow` if it has less than 600 of
 width, and `wide` if not.
+
+### A click
+
+| `kind`      | What it does                      | The rest                                                                                             |
+| ----------- | --------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `screen`    | It goes to a screen               | `id` and `name` of its board, and `file` when it is of another one                                   |
+| `action`    | Something in the app              | `description`: `"Saves the changes"`                                                                 |
+| `link`      | It opens a web                    | `url`                                                                                                |
+| `outside`   | It leaves the app                 | `name`: `"Help center"`; and `back`, the `id`, `name` and `file` of the screen that it comes back to |
+| `missing`   | It goes to a screen not drawn yet | `name`, if it is known: `"Refunds"`                                                                  |
+| `undecided` | Nobody has said it yet            |                                                                                                      |
+
+```json
+{
+  "kind": "outside",
+  "name": "Help center",
+  "back": { "id": "00000000-0000-0000-0000-000000000001", "name": "Orders" }
+}
+```
+
+### The keys of a field
+
+`arrowsStep` is that the arrows up and down change its number, and `enter` is what Enter does. Any other
+thing is in `keys`, a key and what it does:
+
+```json
+{ "keys": { "arrowRight": "increment", "arrowLeft": "decrement", "escape": "dismiss" } }
+```
+
+The keys are `arrowUp`, `arrowDown`, `arrowLeft`, `arrowRight`, `enter`, `escape`, `tab` and `shiftTab`.
+They can `increment` or `decrement` its number, go to the `next` or the `previous` field, `submit`,
+which presses the button, or `dismiss`, which closes what is open.
 
 ### The pieces of a text
 

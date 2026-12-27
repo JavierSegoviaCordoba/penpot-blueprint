@@ -17,5 +17,8 @@ export const Custom = z.strictObject({ name: z.string() });
  */
 export const SystemBar = z.enum(['status', 'navigation', 'pinned']);
 
+/** What the screens under construction show in the place of what is not made. There is only one. */
+export const Notice = z.literal('underConstruction');
+
 /** The variant that is the same component drawn for less room, as `size = compact`. */
 export const Responsive = z.strictObject({ variant: z.string() });

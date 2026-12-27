@@ -43,6 +43,22 @@ describe('what a copy is', () => {
     expect(see({ id: 'copy', words: 'Send' }).data.text).toEqual({ kind: 'fixed', key: '' });
   });
 
+  it('is chosen by the app as its component, also with other words', () => {
+    const status = layer({
+      id: 'status',
+      words: 'Paid',
+      screen: null,
+      says: { text: { kind: 'fixed', key: 'status.paid', chosen: true } },
+    });
+    const copy = layer({ id: 'copy', words: 'Refunded', origins: ['status'] });
+    const read = file({ layers: [status, copy] });
+    expect(seenOf(read, read.layers.get('copy')!).data.text).toEqual({
+      kind: 'fixed',
+      key: '',
+      chosen: true,
+    });
+  });
+
   it('follows a component of a library', () => {
     const copy = layer({ id: 'copy', words: 'Save', origins: ['main'] });
     const read = file({ layers: [copy], origins: [main] });

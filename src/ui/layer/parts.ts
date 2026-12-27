@@ -1,8 +1,17 @@
 import type { Part } from '../../format';
 import type { PartView } from './part';
 import { click } from './parts/click';
-import { calendar, custom, native, navigation, responsive, systemBar } from './parts/component';
-import { field, keyboard } from './parts/fields';
+import {
+  calendar,
+  custom,
+  native,
+  navigation,
+  notice,
+  responsive,
+  systemBar,
+} from './parts/component';
+import { field } from './parts/fields';
+import { keyboard } from './parts/keyboard';
 import { list, scroll } from './parts/lists';
 import { effects, picture } from './parts/look';
 import { room } from './parts/room';
@@ -25,6 +34,7 @@ export const parts: PartView[] = [
   responsive,
   calendar,
   navigation,
+  notice,
   systemBar,
   custom,
 ];

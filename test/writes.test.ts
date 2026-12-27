@@ -54,6 +54,16 @@ describe('choosing a key', () => {
   });
 });
 
+describe('the pieces of a text', () => {
+  it('do not change that the app chooses it', () => {
+    const text = { kind: 'fixed' as const, key: 'seats', chosen: true as const };
+    const read = file({ layers: [layer({ id: 'a', words: '3 seats', says: { text } })] });
+    const pieces = [{ name: 'count', words: '3', data: true as const }];
+    const next = after(read, setPieces(read, read.layers.get('a')!, text, pieces));
+    expect(seenOf(next, next.layers.get('a')!).data.text).toEqual({ ...text, pieces });
+  });
+});
+
 describe('the keys', () => {
   it('are made of the screen and of the first words', () => {
     const read = file({

@@ -153,6 +153,37 @@ describe('the commands', () => {
     await expect(run(read, 'click', ['Trips', 'button'])).rejects.toThrow('say one of');
   });
 
+  it('say that a click leaves the app, or goes to what is not drawn', async () => {
+    const out = await run(read, 'click', ['Trips', 'button'], {
+      outside: 'Help center',
+      back: 'Payment',
+      as: 'tab',
+    });
+    expect(out.layers.button.click).toEqual({
+      kind: 'outside',
+      name: 'Help center',
+      back: { id: 'pay', name: 'Payment' },
+      as: 'tab',
+    });
+    const missing = await run(read, 'click', ['Trips', 'button'], { missing: 'Refunds' });
+    expect(missing.layers.button.click).toEqual({ kind: 'missing', name: 'Refunds' });
+    await expect(
+      run(read, 'click', ['Trips', 'button'], { missing: 'Refunds', back: 'Payment' }),
+    ).rejects.toThrow('--back');
+  });
+
+  it('say that the app chooses a text, and keep it with another key', async () => {
+    const chosen = await run(read, 'text', ['Trips', 'label'], { chosen: true, key: 'status' });
+    const text = { kind: 'fixed', key: 'status', chosen: true };
+    expect(chosen.layers.label.text).toEqual(text);
+    const label = layer({ id: 'label', words: 'Pay now', says: { text: text as never } });
+    const next = await run(file({ layers: [label] }), 'text', ['Trips', 'label'], { key: 'paid' });
+    expect(next.layers.label.text).toEqual({ ...text, key: 'paid' });
+    await expect(
+      run(read, 'text', ['Trips', 'label'], { chosen: true, data: 'price' }),
+    ).rejects.toThrow('--data is alone');
+  });
+
   it('give a key to a text, or make it data', async () => {
     const fixed = await run(read, 'text', ['Trips', 'label']);
     expect(fixed.layers.label.text).toEqual({ kind: 'fixed', key: 'home.pay_now' });

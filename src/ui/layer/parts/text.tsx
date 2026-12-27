@@ -4,7 +4,7 @@ import { type File, type Layer, translationsOf, sourceOf } from '../../../model/
 import { keysThatSay, suggestKey } from '../../../model/keys';
 import { templateOf } from '../../../model/pieces';
 import { mainForm } from '../../../model/plurals';
-import { chooseKey, setPieces } from '../../../model/writes';
+import { chooseKey, setPart, setPieces } from '../../../model/writes';
 import { save } from '../../bridge';
 import { useOpened } from '../../context';
 import { type Choice, Combo } from '../../controls/Combo';
@@ -12,6 +12,7 @@ import { Field } from '../../controls/Field';
 import { Row } from '../../controls/Row';
 import { includes } from '../../controls/Search';
 import { Segments } from '../../controls/Segments';
+import { SwitchRow } from '../../controls/Switch';
 import { isText, type PanelProps, type PartView } from '../part';
 import { PiecesEditor } from './PiecesEditor';
 
@@ -64,6 +65,7 @@ function FixedPanel({
 }) {
   const template = templateOf(layer.words, text.pieces);
   const twin = keysThatSay(file, template).find((key) => key !== text.key);
+  const { chosen: _, ...always } = text;
   const pick = (key: string) => save(chooseKey(file, layer, { ...text, key }, template));
   return (
     <>
@@ -81,6 +83,12 @@ function FixedPanel({
           onPick={pick}
         />
       </Row>
+      <SwitchRow
+        label="The app chooses it"
+        help="It is one of several texts, as the label of a status"
+        on={!!text.chosen}
+        onChange={(on) => save(setPart(layer, 'text', on ? { ...text, chosen: true } : always))}
+      />
       {twin && (
         <div className="tip">
           <span>Another key says the same</span>
@@ -116,6 +124,9 @@ export const text: PartView = {
   Panel: TextPanel,
   summary: ({ text }) => {
     if (!text) return 'Fixed or data?';
-    return text.kind === 'data' ? `Data · ${text.name}` : text.key || 'Without a key';
+    if (text.kind === 'data') return `Data · ${text.name}`;
+    return [text.key || 'Without a key', text.chosen && 'One of several']
+      .filter(Boolean)
+      .join(' · ');
   },
 };

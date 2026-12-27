@@ -3,8 +3,7 @@ import type { Layer } from '../../model/file';
 import { statesOf, statesOfScreen } from '../../model/states';
 import { goTo } from '../bridge';
 import { useOpened } from '../context';
-import { type Choice, Combo } from '../controls/Combo';
-import { includes } from '../controls/Search';
+import { NamePicker } from '../shared/NamePicker';
 import { Thumb } from '../shared/Place';
 
 /** The state that a screen draws: one of the file, or a new one. */
@@ -28,29 +27,11 @@ export function StatePicker({
       </div>
     );
   }
-  const choicesOf = (search: string): Choice[] => {
-    const states = statesOf(file);
-    const fresh = search.trim();
-    const exists = states.some(({ name }) => name.toLowerCase() === fresh.toLowerCase());
-    return [
-      ...states
-        .filter(({ name }) => includes(name, search))
-        .map(({ name, screens }) => ({
-          value: name,
-          detail: `${screens} ${screens === 1 ? 'screen' : 'screens'}`,
-        })),
-      ...(fresh && !exists ? [{ value: fresh, label: `Create “${fresh}”` }] : []),
-    ];
-  };
-  return (
-    <Combo
-      label="State"
-      value=""
-      placeholder="Search or create one"
-      choicesOf={choicesOf}
-      onPick={onPick}
-    />
-  );
+  const names = statesOf(file).map(({ name, screens }) => ({
+    value: name,
+    detail: `${screens} ${screens === 1 ? 'screen' : 'screens'}`,
+  }));
+  return <NamePicker label="State" value="" names={names} onPick={onPick} />;
 }
 
 /** Every state of that screen, and a click that goes to each one. */

@@ -3,8 +3,11 @@ import { z } from 'zod';
 export const Effects = z.strictObject({
   /** It turns without end, as what says that something is loading. */
   spins: z.literal(true).optional(),
-  /** The light around a picture: the picture itself, blurred, or its main color. */
-  glow: z.enum(['reflection', 'color']).optional(),
+  /**
+   * The light around a picture: the picture itself, blurred, or its main color. With `shadow`, in a
+   * component, the shadow of all of it has the main color of its picture.
+   */
+  glow: z.enum(['reflection', 'color', 'shadow']).optional(),
   /** How it comes into the screen. */
   appears: z.enum(['fade', 'slide', 'grow']).optional(),
 });

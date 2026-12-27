@@ -1,8 +1,8 @@
 import type { Token } from '../bridge/messages';
 
-const types = ['color', 'typography', 'fontWeights'] as const;
+const types = ['color', 'typography', 'fontWeights', 'number'] as const;
 
-/** The tokens that some words can have, with their value in the themes that are on. */
+/** The tokens that something in Blueprint can have, with their value in the themes that are on. */
 export function tokensOf(): Token[] {
   const tokens = new Map<string, Token>();
   for (const set of penpot.library.local.tokens.sets) {

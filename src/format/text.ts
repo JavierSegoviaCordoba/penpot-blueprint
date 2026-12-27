@@ -22,6 +22,8 @@ export const FixedText = z.strictObject({
   kind: z.literal('fixed'),
   /** The string of the file that it says. Empty until somebody chooses it. */
   key: z.string(),
+  /** It is one of several strings, and the app chooses which one, as the label of a status. */
+  chosen: z.literal(true).optional(),
   /** In the order that they have in the text. */
   pieces: z.array(Piece).optional(),
 });
@@ -37,5 +39,7 @@ export type TextData = z.infer<typeof TextData>;
 export const Room = z.strictObject({
   lines: z.int().min(1),
   tooLong: z.enum(['ellipsis', 'shrink', 'icon']),
+  /** With `shrink`, the token of the smallest typography. Without it, the smallest one of all. */
+  smallest: TokenName.optional(),
 });
 export type Room = z.infer<typeof Room>;

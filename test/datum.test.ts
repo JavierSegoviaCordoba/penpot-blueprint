@@ -12,6 +12,33 @@ describe('what a layer has saved', () => {
     expect(read.faults).toEqual([]);
   });
 
+  it.each([
+    ['click', { kind: 'outside', name: 'Help center', back: { id: 'b', name: 'Orders' } }],
+    ['click', { kind: 'missing', name: 'Refunds' }],
+    ['click', { kind: 'missing' }],
+    ['screen', { name: 'Menu', size: 'narrow', opens: 'drawer', outside: 'A notification' }],
+    ['screen', { name: 'Orders', size: 'wide', opens: 'page', outside: true }],
+    ['text', { kind: 'fixed', key: 'status.paid', chosen: true }],
+    ['room', { lines: 1, tooLong: 'shrink', smallest: 'type.small' }],
+    ['field', { type: 'text', focusedVariant: 'state = typing', duration: 'motion.fast' }],
+    ['keyboard', { keys: { arrowRight: 'increment', escape: 'dismiss' } }],
+    ['effects', { glow: 'shadow' }],
+    ['notice', 'underConstruction'],
+  ])('can say it: %s %o', (part, value) => {
+    const read = decodeLayer({ [part]: encodePart('layer-1', value) });
+    expect(read.faults).toEqual([]);
+    expect(read.data).toEqual({ [part]: value });
+  });
+
+  it.each([
+    ['screen', { name: 'Orders', size: 'wide', opens: 'page', outside: false }],
+    ['keyboard', { keys: { space: 'increment' } }],
+    ['keyboard', { keys: { escape: 'explode' } }],
+    ['notice', true],
+  ])('cannot say it: %s %o', (part, value) => {
+    expect(decodeLayer({ [part]: encodePart('layer-1', value) }).faults).toHaveLength(1);
+  });
+
   it('tells what is not right and keeps the rest', () => {
     const read = decodeLayer({
       click: '{ not json',
