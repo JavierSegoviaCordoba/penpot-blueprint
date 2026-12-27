@@ -1,5 +1,6 @@
 import type { ToPlugin, ToWindow, Write } from '../bridge/messages';
 import { rawOf, revision, write } from './data';
+import { drawingOf } from './drawing';
 import { paint } from './paint';
 import { Reader } from './reader';
 import { activeThemes, tokensOf } from './tokens';
@@ -53,7 +54,19 @@ async function sendPicture(id: string) {
   if (bytes) send({ type: 'picture', id, bytes });
 }
 
-penpot.ui.open('Penpot Blueprint', `?theme=${penpot.theme}`, { width: 400, height: 720 });
+async function sendDrawing(of: string) {
+  try {
+    send({ type: 'drawing', of, drawing: await drawingOf(of) });
+  } catch (error) {
+    send({ type: 'drawing', of, why: String(error) });
+  }
+}
+
+const small = { width: 400, height: 720 };
+/** Penpot makes it smaller if it does not fit. */
+const large = { width: 1440, height: 1000 };
+
+penpot.ui.open('Penpot Blueprint', `?theme=${penpot.theme}`, small);
 penpot.on('selectionchange', select);
 penpot.on('themechange', (theme) => send({ type: 'theme', theme }));
 penpot.on('pagechange', () => reader.visited());
@@ -86,5 +99,11 @@ penpot.ui.onMessage<ToPlugin>((message) => {
       return void go(message.id);
     case 'picture':
       return void sendPicture(message.id);
+    case 'draw':
+      return void sendDrawing(message.id);
+    case 'size': {
+      const { width, height } = message.large ? large : small;
+      return penpot.ui.resize(width, height);
+    }
   }
 });

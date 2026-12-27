@@ -26,7 +26,9 @@ The names of the parts and their values are in [the format](https://github.com/J
 2. **Boards**: what each one is. Give a state its screen, and take out what is not a screen.
 3. **Clicks**, **fields**, **lists**.
 4. **Texts**: fixed or data. Then keys and translations.
-5. **What is left**: `penpot-cli fixes "Shop/App" --from blueprint`, the same list as in the window.
+5. **Look at it in the other languages**: "See it in another language", in the window, with a layer of the screen selected. It lays the screen out again with the
+   translations, lists the texts without one, and does not change the design.
+6. **What is left**: `penpot-cli fixes "Shop/App" --from blueprint`, the same list as in the window.
 
 ```sh
 penpot-cli blueprint set "Shop/App" "Orders" screen '{"name":"Orders","size":"wide","opens":"page"}'

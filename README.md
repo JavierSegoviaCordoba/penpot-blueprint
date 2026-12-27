@@ -31,6 +31,16 @@ thing of that copy.
 - **Whole file**: everything that is left to fix, with a button for all that has only one right answer;
   all the texts and languages, the screens, the clicks, the fields, the lists and the whole JSON.
 
+### A screen in another language
+
+Select a screen, or any layer of it, and open **See it in another language**. The window draws it with its
+translations and lays it out again, so that a longer text is seen as it would be. Below, the texts without
+a translation, or whose words changed after it, which stay as they are in the design.
+
+Nothing is written in the file, and nobody else sees it. It is an approximate view, made with the HTML and
+CSS that Penpot gives of the design: a text with a shadow or a line around it stays in the language of the
+design, and the fonts that were uploaded to Penpot are seen with another one.
+
 ### Texts with several colors
 
 Penpot applies a color token to a whole text, not to some of its words. In Blueprint, some words of a

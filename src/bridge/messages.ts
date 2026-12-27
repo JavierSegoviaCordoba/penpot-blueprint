@@ -96,6 +96,28 @@ export interface Paint {
   ranges: { start: number; end: number; color?: string; weight?: string; typography?: string }[];
 }
 
+/** A board as HTML and CSS, made by Penpot, for a view of it that is not in the file. */
+export interface Drawing {
+  /** The board, and its size. */
+  id: string;
+  name: string;
+  width: number;
+  height: number;
+  html: string;
+  css: string;
+  /** The `@font-face` of its texts. */
+  fonts: string;
+  /** Where the box of each layer begins, in its page. */
+  places: Record<string, [x: number, y: number]>;
+  /** The boxes that are one vector in that HTML, by their id. */
+  opened: Record<string, OpenedBox>;
+}
+export interface OpenedBox {
+  /** The HTML of each layer inside. */
+  children: string[];
+  style: Record<string, string>;
+}
+
 export type ToPlugin =
   | { type: 'ready' }
   /** The person was in the design and comes back. */
@@ -103,7 +125,10 @@ export type ToPlugin =
   | { type: 'write'; writes: Write[] }
   | { type: 'paint'; texts: Paint[] }
   | { type: 'go'; id: string }
-  | { type: 'picture'; id: string };
+  | { type: 'picture'; id: string }
+  /** The board of that layer, to see it in another language. */
+  | { type: 'draw'; id: string }
+  | { type: 'size'; large: boolean };
 
 export type ToWindow =
   | { type: 'file'; file: RawHeader; theme: string }
@@ -116,4 +141,6 @@ export type ToWindow =
   | { type: 'conflict'; writes: Write[] }
   /** Comes last after each `write`, also if there was a conflict. */
   | { type: 'written' }
-  | { type: 'picture'; id: string; bytes: number[] };
+  | { type: 'picture'; id: string; bytes: number[] }
+  /** `of` is the layer that was asked. Without a drawing, `why` says what Penpot said. */
+  | { type: 'drawing'; of: string; drawing?: Drawing; why?: string };

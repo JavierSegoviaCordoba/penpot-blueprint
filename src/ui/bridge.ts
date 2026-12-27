@@ -16,7 +16,7 @@ export const save = (writes: Write[]) => {
 export const whenSaved = (action: () => void) => turns.whenSaved(action);
 export const goTo = (id: string) => tell({ type: 'go', id });
 
-const listen = (react: (message: ToWindow) => void) => {
+export const listen = (react: (message: ToWindow) => void) => {
   const onMessage = ({ data }: MessageEvent<ToWindow>) => react(data);
   addEventListener('message', onMessage);
   return () => removeEventListener('message', onMessage);

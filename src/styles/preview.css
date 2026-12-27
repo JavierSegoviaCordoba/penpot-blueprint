@@ -1,0 +1,45 @@
+.preview {
+  display: grid;
+  gap: 10px;
+}
+.preview-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.preview-bar .segments button {
+  padding: 4px 8px;
+}
+.canvas {
+  position: relative;
+  overflow: hidden;
+  min-height: 40px;
+  width: 100%;
+  margin: 0 auto;
+  outline: 1px solid var(--line);
+  border-radius: 10px;
+}
+.preview.large {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  padding: 12px;
+  align-content: start;
+  overflow: auto;
+  background: var(--frame);
+}
+.left {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.left p {
+  width: 100%;
+  font-weight: 600;
+}
+.left button {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
