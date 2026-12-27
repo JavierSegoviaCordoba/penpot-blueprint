@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useReducer, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useReducer, useState } from 'react';
 import { flushSync } from 'react-dom';
 import type { ToPlugin, ToWindow, Write } from '../bridge/messages';
 import { assemble, follow, nothingYet } from './follow';
@@ -31,12 +31,7 @@ const turns = new Turns((message, atOnce) => {
 export function usePenpot() {
   const [state, dispatch] = useReducer(follow, nothingYet);
   useEffect(() => {
-    show = (message) => {
-      if (message.type === 'file' || message.type === 'theme') {
-        document.documentElement.dataset.theme = message.theme;
-      }
-      dispatch(message);
-    };
+    show = dispatch;
     const stops = [turns.listen(), listen((message) => turns.receive(message))];
     // The person comes back from the design, where any text can be another one now.
     const back = () => tell({ type: 'back' });
@@ -47,10 +42,14 @@ export function usePenpot() {
       removeEventListener('focus', back);
     };
   }, []);
+  useLayoutEffect(() => {
+    if (state.header) document.documentElement.dataset.theme = state.theme;
+  }, [state.header, state.theme]);
   const raw = useMemo(() => assemble(state), [state.header, state.pages, state.loose]);
   return {
     raw,
     selected: state.selected,
+    theme: state.theme,
     conflict: state.conflict,
     /** How many pages are still to be read. */
     toRead: state.header ? state.header.pages.filter((id) => !state.pages[id]).length : 0,

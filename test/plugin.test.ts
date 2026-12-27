@@ -25,6 +25,7 @@ const change = (rest: Partial<Write>): Write => ({
 });
 
 beforeEach(() => {
+  Object.assign(revision, { seen: '', program: '' });
   layer.data.clear();
   file.data.clear();
   vi.stubGlobal('penpot', {
@@ -62,6 +63,13 @@ describe('writing in the file', () => {
     write([change({})]);
     expect(revision.isNew()).toBe(false);
     file.data.set('revision', 'of another program');
+    expect(revision.isNew()).toBe(true);
+    expect(revision.isNew()).toBe(false);
+  });
+
+  it('knows that a program wrote, also when its revision was lost under the one of here', () => {
+    file.data.set('program', 'penpot-cli');
+    write([change({})]);
     expect(revision.isNew()).toBe(true);
     expect(revision.isNew()).toBe(false);
   });

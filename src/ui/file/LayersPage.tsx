@@ -56,7 +56,7 @@ function summaryOf(file: File, layer: Layer, parts: Part[]): string {
   return views
     .map(({ name, summary }) => {
       const says = summary(data, layer, file);
-      return parts.length > 2 ? `${name}: ${says}` : says;
+      return parts.length > 2 ? [name, says].filter(Boolean).join(': ') : says;
     })
     .join(' · ');
 }

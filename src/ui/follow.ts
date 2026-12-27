@@ -9,12 +9,14 @@ export interface Known {
   loose: Pick<RawPage, 'layers' | 'origins'>;
   selected: string[];
   conflict: boolean;
+  theme: string;
 }
 export const nothingYet: Known = {
   pages: {},
   loose: { layers: [], origins: [] },
   selected: [],
   conflict: false,
+  theme: 'light',
 };
 
 /** What it knows after each message of the plugin. */
@@ -22,9 +24,10 @@ export function follow(known: Known, message: ToWindow | { type: 'dismiss' }): K
   const { header, pages, loose } = known;
   switch (message.type) {
     case 'file': {
-      if (header?.id !== message.file.id) return { ...nothingYet, header: message.file };
+      const { theme } = message;
+      if (header?.id !== message.file.id) return { ...nothingYet, header: message.file, theme };
       const still = message.file.pages.filter((id) => pages[id]).map((id) => [id, pages[id]]);
-      return { ...known, header: message.file, pages: Object.fromEntries(still) };
+      return { ...known, header: message.file, pages: Object.fromEntries(still), theme };
     }
     case 'page': {
       const { page } = message;
@@ -40,6 +43,8 @@ export function follow(known: Known, message: ToWindow | { type: 'dismiss' }): K
       return header ? { ...known, header: { ...header, tokens: message.tokens } } : known;
     case 'selected':
       return { ...known, selected: message.ids };
+    case 'theme':
+      return { ...known, theme: message.theme };
     case 'conflict':
       return { ...known, conflict: true };
     case 'dismiss':

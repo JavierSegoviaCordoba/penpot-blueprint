@@ -6,17 +6,18 @@ import { usePenpot } from './bridge';
 import { type Opened, OpenedContext, type Tab, TabContext } from './context';
 import { FileView } from './file/FileView';
 import { LayerView } from './layer/LayerView';
+import { ProgramNotice } from './ProgramNotice';
 import { usePaint } from './usePaint';
 
 /** Two tabs and never more: the layer that is selected, and the whole file. */
 export function App() {
-  const { raw, selected, toRead, conflict, dismiss } = usePenpot();
+  const { raw, selected, theme, toRead, conflict, dismiss } = usePenpot();
   const [tab, setTab] = useState<Tab>('layer');
   const file = useMemo(() => raw && readFile(raw), [raw]);
   const problems = useMemo(() => (file ? problemsOf(file) : []), [file]);
   const opened = useMemo<Opened | undefined>(
-    () => file && { file, problems, selected },
-    [file, problems, selected],
+    () => file && { file, problems, selected, theme },
+    [file, problems, selected, theme],
   );
   usePaint(file);
   if (!opened) return <p className="empty">Reading the file…</p>;
@@ -41,6 +42,7 @@ export function App() {
             )}
           </button>
         </nav>
+        <ProgramNotice />
         {conflict && (
           <div className="notice" role="status">
             <span>Somebody else changed it first. This is what the file says now.</span>

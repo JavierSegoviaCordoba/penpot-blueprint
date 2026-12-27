@@ -7,11 +7,12 @@ Each thing has its own key, so two people or programs can change different thing
 
 ## In the file
 
-| Key            | Value                                                                              |
-| -------------- | ---------------------------------------------------------------------------------- |
-| `languages`    | `["en", "es"]`. The first one is the language of the design                        |
-| `string:<key>` | What a string says in each language, as `{ "en": "Pay now", "es": "Pagar ahora" }` |
-| `revision`     | Any other value after each write                                                   |
+| Key            | Value                                                                                 |
+| -------------- | ------------------------------------------------------------------------------------- |
+| `languages`    | `["en", "es"]`. The first one is the language of the design                           |
+| `string:<key>` | What a string says in each language, as `{ "en": "Pay now", "es": "Pagar ahora" }`    |
+| `revision`     | Any other value after each write                                                      |
+| `program`      | The program that wrote last and when: `{ "name": "penpot-cli", "at": 1767225600000 }` |
 
 A string that changes with a number has a form for each plural category of its language:
 
@@ -80,4 +81,8 @@ text is fixed too, but without a key.
 
 1. Read the key, and compare it with what you saw before. If it is another thing, somebody changed it.
 2. Write the value, with the `of` of that layer.
-3. Change `revision` in the file. An open window looks at it and reads the file again.
+3. Change `revision` in the file, and write who you are in `program`. An open window looks at both, reads
+   the file again, and says for a minute that a program is connected.
+
+Penpot takes some seconds to save what a person does. If a program writes the same key of the same layer
+in those seconds, what the person did wins.

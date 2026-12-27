@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Piece } from '../../../format';
 import { segmentsOf } from '../../../model/pieces';
 import { insertPiece, type Range, rangeOver, wordsOf } from '../../../model/select';
+import { readableTheme } from '../../contrast';
 import { useOpened } from '../../context';
 import { PiecePanel } from './PiecePanel';
 
@@ -18,7 +19,8 @@ export function PiecesEditor({
   pieces: Piece[];
   onChange: (pieces: Piece[]) => void;
 }) {
-  const { tokens } = useOpened().file;
+  const { file, theme } = useOpened();
+  const { tokens } = file;
   const [range, setRange] = useState<Range>();
   const segments = segmentsOf(words, pieces);
   const chosen = segments.find((segment) => segment.piece && segment.start === range?.start)?.piece;
@@ -29,6 +31,7 @@ export function PiecesEditor({
     setRange(same ? undefined : next);
   };
   const colorOf = (piece: Piece) => tokens.find((token) => token.name === piece.color)?.value;
+  const colors = pieces.flatMap((piece) => colorOf(piece) ?? []);
   const change = (piece: Piece | undefined) => {
     const others = pieces.filter((other) => other !== chosen);
     if (!piece) {
@@ -41,7 +44,7 @@ export function PiecesEditor({
 
   return (
     <>
-      <p className="words">
+      <p className="words" data-theme={readableTheme(colors, theme)}>
         {segments.map((segment) =>
           segment.piece ? (
             <button

@@ -39,18 +39,24 @@ export function write(writes: Write[]): boolean {
   return true;
 }
 
-/** Says to the others that something changed, and tells when somebody else did. */
+const fileValue = (key: string) => penpot.currentFile?.getSharedPluginData(namespace, key) ?? '';
+
+/**
+ * Says to the others that something changed, and tells when somebody else did. A program also says that
+ * it was here in a key that the window never writes: its `revision` can be lost under the one of here.
+ */
 export const revision = {
   seen: '',
-  read: () => penpot.currentFile?.getSharedPluginData(namespace, fileKeys.revision) ?? '',
+  program: '',
   change() {
     this.seen = `${Date.now()}`;
     penpot.currentFile?.setSharedPluginData(namespace, fileKeys.revision, this.seen);
   },
   isNew() {
-    const now = this.read();
-    const changed = now !== this.seen;
-    this.seen = now;
+    const seen = fileValue(fileKeys.revision);
+    const program = fileValue(fileKeys.program);
+    const changed = seen !== this.seen || program !== this.program;
+    Object.assign(this, { seen, program });
     return changed;
   },
 };

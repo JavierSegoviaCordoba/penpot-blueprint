@@ -6,6 +6,8 @@ export interface Opened {
   file: File;
   problems: Problem[];
   selected: string[];
+  /** The theme of Penpot, `light` or `dark`. */
+  theme: string;
 }
 export const OpenedContext = createContext<Opened>(null!);
 export const useOpened = () => useContext(OpenedContext);

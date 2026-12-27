@@ -7,6 +7,8 @@ export const fileKeys = {
   languages: 'languages',
   /** Another value after each write, so whoever has the file open knows that it has to read it again. */
   revision: 'revision',
+  /** The program that wrote last, so the window can say that it is not alone. */
+  program: 'program',
   string: (key: string) => `string:${key}`,
 };
 export const stringKeyOf = (key: string) =>

@@ -343,3 +343,8 @@ button.line:hover {
 .title .origin {
   margin-top: 6px;
 }
+.notice.info {
+  padding: 8px 12px;
+  background: var(--tint);
+  color: var(--ink);
+}

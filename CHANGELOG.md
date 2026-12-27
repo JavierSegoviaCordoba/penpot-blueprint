@@ -10,3 +10,4 @@
 - words of a text with their own color, weight or typography by token, painted again with each theme
 - the states of a screen, found among the ones of the file, and all of them side by side
 - a list of what is left to fix, for the selected layer and for the whole file
+- a notice when a program, as penpot-cli, is writing in the same file

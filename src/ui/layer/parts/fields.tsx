@@ -103,7 +103,7 @@ export const keyboard: PartView = {
 function summaryOf({ startsHere, enter: key, arrowsStep, tabSkips }: Keyboard): string {
   const said = [
     startsHere && 'Starts here',
-    key && `Enter: ${key}`,
+    key && `Enter: ${enter[key].toLowerCase()}`,
     arrowsStep && 'Arrows',
     tabSkips && 'No Tab',
   ];
