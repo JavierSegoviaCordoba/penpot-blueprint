@@ -17,6 +17,7 @@
 - what is clicked (tab, checkbox, radio, switch), the variants of a field while writing and with an error,
   room for a pinned bar, and clicks to screens of other files, listed in the library by
   `penpot-cli blueprint screens`
+- the name for screen readers of what has no words, as the arrow of the previous day
 - clicks that leave the app, and come back to a screen or not, and clicks to a screen that is not drawn
   yet, whose names are picked among the ones of the file
 - texts that are one of several, and the app chooses which one

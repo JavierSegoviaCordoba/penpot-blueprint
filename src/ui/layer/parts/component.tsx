@@ -1,4 +1,5 @@
 import {
+  Accessibility,
   Calendar,
   Compass,
   Construction,
@@ -11,7 +12,7 @@ import { Field } from '../../controls/Field';
 import { Row, Select } from '../../controls/Row';
 import { Segments } from '../../controls/Segments';
 import { CheckRow } from '../../controls/Switch';
-import { isBoard, isComponent, isMain, type PartView } from '../part';
+import { isBoard, isComponent, isMain, isScreen, isText, type PartView } from '../part';
 
 const systems = [
   { value: 'material', label: 'Material', help: 'On Android' },
@@ -102,6 +103,42 @@ export const calendar: PartView = {
           value={data.calendar?.view ?? 'month'}
           options={[...views]}
           onChange={(view) => set('calendar', { view })}
+        />
+      </Row>
+    </>
+  ),
+};
+
+/** The name of a layer as words, as `Previous day` for `previous-day`. */
+const wordsOf = (name: string) => {
+  const words = name
+    .split('/')
+    .at(-1)!
+    .replaceAll(/[-_\s]+/g, ' ')
+    .trim()
+    .toLowerCase();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+};
+
+export const accessibleName: PartView = {
+  part: 'accessibleName',
+  name: 'Name for screen readers',
+  icon: <Accessibility />,
+  fits: (layer) => !isText(layer) && !isScreen(layer),
+  group: 'is',
+  start: (layer) => wordsOf(layer.name) || 'Button',
+  summary: ({ accessibleName }) => accessibleName ?? '',
+  Panel: ({ data, set }) => (
+    <>
+      <p className="help">
+        What it is for who can't see it, as Previous day for an arrow. What has words already says
+        it with them.
+      </p>
+      <Row label="Name">
+        <Field
+          label="Name for screen readers"
+          value={data.accessibleName ?? ''}
+          onSave={(words) => words.trim() && set('accessibleName', words.trim())}
         />
       </Row>
     </>

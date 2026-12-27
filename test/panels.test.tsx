@@ -130,4 +130,21 @@ describe('what is picked and not written', () => {
     await user.selectOptions(list, 'shadow');
     expect(set).toHaveBeenLastCalledWith('effects', { glow: 'shadow' });
   });
+
+  it('is what an arrow is for who can not see it, first with the name of its layer', async () => {
+    const arrow = layer({ id: 'a', name: 'Icons / previous-day', kind: 'board' });
+    const file = readFile(rawFile({ layers: [arrow] }));
+    const { fits, start } = partView('accessibleName');
+    const one = file.layers.get('a')!;
+    expect(fits(one)).toBe(true);
+    expect(start!(one)).toBe('Previous day');
+
+    const says = { accessibleName: 'Previous day' };
+    const { set, user } = open('accessibleName', layer({ ...arrow, says }));
+    const field = screen.getByRole('textbox', { name: 'Name for screen readers' });
+    await user.clear(field);
+    await user.type(field, 'The day before{Enter}');
+    await user.tab();
+    expect(set).toHaveBeenLastCalledWith('accessibleName', 'The day before');
+  });
 });

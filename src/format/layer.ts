@@ -30,6 +30,7 @@ export const partSchemas = {
   notice: Notice,
   systemBar: SystemBar,
   responsive: Responsive,
+  accessibleName: z.string().trim().min(1),
   description: z.string(),
 } as const;
 

@@ -2,6 +2,7 @@ import type { Part } from '../../format';
 import type { PartView } from './part';
 import { click } from './parts/click';
 import {
+  accessibleName,
   calendar,
   custom,
   native,
@@ -23,6 +24,7 @@ export const parts: PartView[] = [
   text,
   screen,
   click,
+  accessibleName,
   picture,
   list,
   scroll,
