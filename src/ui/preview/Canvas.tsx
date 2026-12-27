@@ -11,8 +11,8 @@ const base = `:host { all: initial }
 .text-node-html, .text-node-html > .root { height: 100% }
 .board > * { width: 100% !important; height: 100% !important; margin: 0; left: 0 !important; top: 0 !important }`;
 
-/** Room around a layer when only its place is seen. */
-const around = 16;
+/** Room around a layer when only its place is seen: little, so that its neighbours are not seen. */
+const around = 8;
 
 /** The board as wide as there is room, or only the place of a layer, with other words. */
 export function Canvas({
