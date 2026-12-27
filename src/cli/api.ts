@@ -59,6 +59,9 @@ export interface Datum {
   value: string;
 }
 
+/** What a text says in a language: each run with the look of the letter of the design in that place. */
+export type Said = { id: string } & ({ runs: { text: string; like: number }[] } | { left: string });
+
 export interface Extension<File> {
   api: 1;
   name: string;
@@ -72,6 +75,11 @@ export interface Extension<File> {
     marks(): Record<string, string>;
   };
   read(from: { file: string; page<T>(code: string): Promise<T> }): Promise<File>;
+  /** For `picture --language`. */
+  translations: {
+    languages(file: File): string[];
+    texts(file: File, language: string): Said[];
+  };
   rules: Rule<File>[];
   commands: Record<string, Command<File>>;
 }

@@ -39,7 +39,7 @@ a translation, or whose words changed after it, which stay as they are in the de
 
 Nothing is written in the file, and nobody else sees it. It is an approximate view, made with the HTML and
 CSS that Penpot gives of the design: a text with a shadow or a line around it stays in the language of the
-design, and the fonts that were uploaded to Penpot are seen with another one.
+design, and the fonts that were uploaded to Penpot are seen with another one. For an exact picture, `penpot-cli picture --language es`.
 
 ### Texts with several colors
 
@@ -84,6 +84,7 @@ penpot-cli extension add http://localhost:4401/manifest.json
 | `penpot-cli blueprint set "Shop/App" "Icons" screen null`           | That board is not a screen                                             |
 | `penpot-cli fixes "Shop/App" --from blueprint`                      | What is left to fix, the same as in the window                         |
 | `penpot-cli fix "Shop/App" --from blueprint`                        | Writes what has only one right answer                                  |
+| `penpot-cli picture "Shop/App" Payment --language es`               | The screen with its translations, painted by the renderer of Penpot    |
 
 A value that Blueprint would not understand is refused, and an open window sees each change at once.
 

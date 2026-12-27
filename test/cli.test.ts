@@ -4,6 +4,7 @@ import { commands } from '../src/cli/commands';
 import type { BlueprintContext } from '../src/cli/commands/command';
 import { check, marks, opsOf } from '../src/cli/data';
 import { rules } from '../src/cli/rules';
+import { textsIn } from '../src/cli/translations';
 import { encodePart } from '../src/format';
 import { documentOf, writesTo } from '../src/model/document';
 import type { File } from '../src/model/file';
@@ -244,4 +245,18 @@ describe('the commands', () => {
     });
     await expect(run(read, 'state', ['Trips', 'button', 'Empty'])).rejects.toThrow('not a screen');
   });
+});
+
+it('the pictures in a language have the words of each text, or why it has none', () => {
+  const read = file({
+    layers: [
+      layer({ id: 'a', words: 'Pay now', says: { text: { kind: 'fixed', key: 'pay' } } }),
+      layer({ id: 'b', words: 'Help', says: { text: { kind: 'fixed', key: 'help' } } }),
+    ],
+    strings: { pay: { en: 'Pay now', es: 'Pagar ahora' }, help: { en: 'Help' } },
+  });
+  expect(textsIn(read, 'es')).toEqual([
+    { id: 'a', runs: [{ text: 'Pagar ahora', like: 0 }] },
+    { id: 'b', left: 'without a translation' },
+  ]);
 });

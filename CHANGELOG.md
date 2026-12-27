@@ -33,5 +33,5 @@
 - a click with a link of the prototype of Penpot to a screen, or back, is decided already, and a link to
   a web is proposed
 - a screen in another language, drawn in the window without changing the design, with the texts that are
-  not translated
+  not translated, and the same in a picture with `penpot-cli picture --language`
 - a notice when a program, as penpot-cli, is writing in the same file
