@@ -40,12 +40,12 @@ describe('a text that does not say what happens if it is too long', () => {
     expect(Object.keys(fixes(title, copy))).toEqual(['title']);
   });
 
-  it('gets smaller if it is an amount, also only in a copy or in another variant', () => {
+  it('gets smaller if it is an amount, also only in a copy', () => {
     const value = main({ id: 'value', name: 'value', words: 'Value', box: box('width') });
     const large = main({ id: 'large', name: 'value', words: 'Value', box: box('height') });
     const copy = layer({ id: 'copy', words: '1,234.50 €', origins: ['value'], box: box('width') });
     const shrink = { lines: 1, tooLong: 'shrink' };
-    expect(fixes(value, large, copy)).toEqual({ value: shrink, large: shrink });
+    expect(fixes(value, large, copy)).toEqual({ value: shrink, large: { tooLong: 'wrap' } });
   });
 
   it('takes more lines if it is an amount out of a component, which cannot get smaller', () => {
@@ -93,8 +93,10 @@ describe('an amount with an ellipsis', () => {
   it('is not a phrase with an amount, another number, nor one that gets smaller', () => {
     expect(
       cut(
-        main({ id: 'phrase', words: 'You pay 20 € today', says }),
+        main({ id: 'phrase', words: 'Pay 1,234.50 €', says }),
+        main({ id: 'change', words: '1 € ≈ 7.8 ¥', says }),
         main({ id: 'seats', words: '18 / 30', says }),
+        main({ id: 'two', words: '20 €', says: { room: { lines: 2, tooLong: 'ellipsis' } } }),
         main({ id: 'price', words: '20 €', says: { room: { lines: 1, tooLong: 'shrink' } } }),
       ),
     ).toEqual([]);

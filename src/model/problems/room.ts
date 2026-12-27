@@ -14,7 +14,7 @@ export const textsWithoutRoom: Rule = {
     return texts
       .filter((layer) => !layer.origins.length && !dataOf(file, layer).room && !drawn(layer))
       .map((layer) => {
-        const room = roomOf(layer, amounts.has(sameText(layer)));
+        const room = roomOf(layer, amounts.has(layer.id));
         const autoFix = room && { label: said(room), writes: setPart(layer, 'room', room) };
         return { ...aboutLayer(file, layer), ...(autoFix && { autoFix }) };
       });
@@ -30,7 +30,7 @@ export const amountsWithEllipsis: Rule = {
     for (const layer of textsOf(file)) {
       const { room } = dataOf(file, layer);
       if (!isAmount(layer.words) || !isAsked(layer)) continue;
-      if (room?.tooLong !== 'ellipsis' && room?.tooLong !== 'icon') continue;
+      if (!room || !cuts(room)) continue;
       const source = layer.origins.at(-1) ?? layer.id;
       const before = found.get(source);
       if (before) before.layers.push(layer.id);
@@ -39,6 +39,10 @@ export const amountsWithEllipsis: Rule = {
     return [...found.values()];
   },
 };
+
+/** With more lines than one, an amount takes them before its ellipsis. */
+const cuts = (room: Room) =>
+  (room.tooLong === 'ellipsis' || room.tooLong === 'icon') && room.lines === 1;
 
 function cutAmount(file: File, layer: Layer): Found {
   const about = aboutLayer(file, layer);
@@ -56,28 +60,15 @@ const textsOf = (file: File) =>
     (layer) => layer.kind === 'text' && !layer.aside && layer.words.trim(),
   );
 
-/** An amount of money, as `1,234.50 €`, and not a phrase with one. */
-function isAmount(words: string): boolean {
-  const digits = words.match(/\d/g)?.length ?? 0;
-  return digits > 0 && /\p{Sc}/u.test(words) && digits >= (words.match(/\p{L}/gu)?.length ?? 0);
-}
+/** Only an amount of money, as `1,234.50 €`, and not a phrase with one. */
+const isAmount = (words: string) =>
+  words.match(/\p{Sc}/gu)?.length === 1 && /\d/.test(words) && !/\p{L}/u.test(words);
 
-/** The variants of a component have the same text by its name, and a text alone is only itself. */
-const sameText = ({ id, name, component }: Layer) => (component ? `${component} ${name}` : id);
-
-/** The texts that are an amount in some copy of the file, or in some variant. */
-function saidAsAmounts(texts: Layer[]): Set<string> {
-  const byId = new Map(texts.map((layer) => [layer.id, layer]));
-  const amounts = texts.filter(({ words }) => isAmount(words));
-  return new Set(
-    amounts.flatMap((layer) =>
-      [layer.id, ...layer.origins].flatMap((id) => {
-        const followed = byId.get(id);
-        return followed ? [sameText(followed)] : [];
-      }),
-    ),
+/** The texts that are an amount, also only in some copy of the file. */
+const saidAsAmounts = (texts: Layer[]) =>
+  new Set(
+    texts.filter(({ words }) => isAmount(words)).flatMap(({ id, origins }) => [id, ...origins]),
   );
-}
 
 /** What is written in a field scrolls in it, and what the app draws by hand is not made of these. */
 function notNeeded(file: File): (layer: Layer) => boolean {
