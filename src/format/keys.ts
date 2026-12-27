@@ -1,0 +1,13 @@
+/** Where everything is inside a Penpot file: the shared plugin data with this namespace. */
+export const namespace = 'penpot-blueprint';
+
+/** The keys of the file. Each string has its own, so two people can change different ones at once. */
+export const fileKeys = {
+  version: 'version',
+  languages: 'languages',
+  /** Another value after each write, so whoever has the file open knows that it has to read it again. */
+  revision: 'revision',
+  string: (key: string) => `string:${key}`,
+};
+export const stringKeyOf = (key: string) =>
+  key.startsWith('string:') ? key.slice('string:'.length) : undefined;

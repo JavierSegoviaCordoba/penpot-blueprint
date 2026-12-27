@@ -1,77 +1,61 @@
-import type { Shape } from '@penpot/plugin-types';
-import type { Board, RawFile, RawLayer, RawOrigin, Token } from '../bridge/messages';
+import type { Page, Shape } from '@penpot/plugin-types';
+import type { RawHeader, RawPage } from '../bridge/messages';
 import { rawOf } from './data';
-import { isScreen, originsOf, type Place, readLayer, readOrigin } from './layer';
+import { isScreen, type Place, readLayer } from './layer';
+import { Origins } from './origins';
 import { childrenOf } from './shapes';
+import { tokensOf } from './tokens';
 
-const pause = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+const workFor = 8;
+const restFor = 8;
+const rest = () => new Promise<void>((resolve) => setTimeout(resolve, restFor));
 
-/** Reads the whole file, with stops, so that Penpot can be used meanwhile. */
-export async function scan(): Promise<RawFile | undefined> {
+export function readHeader(): RawHeader | undefined {
   const file = penpot.currentFile;
   if (!file) return;
-  const layers: RawLayer[] = [];
-  const boards: Board[] = [];
-  const origins = new Map<string, RawOrigin>();
-  let since = Date.now();
-
-  const visit = async (shape: Shape, place: Place): Promise<void> => {
-    if (Date.now() - since > 12) {
-      await pause();
-      since = Date.now();
-    }
-    const layer = readLayer(shape, place);
-    layers.push(layer);
-    if (layer.origins.some((id) => !origins.has(id))) {
-      for (const origin of originsOf(shape)) origins.set(origin.id, readOrigin(origin));
-    }
-    const inside = { path: [...place.path, shape.name], screen: place.screen };
-    for (const child of childrenOf(shape)) await visit(child, inside);
-  };
-
-  for (const page of file.pages) {
-    for (const shape of childrenOf(page.root)) {
-      const screen = isScreen(shape);
-      if (screen) {
-        const { id, name, width } = shape;
-        boards.push({ id, name, page: page.name, width });
-      }
-      await visit(shape, { path: [], screen: screen ? shape.id : null });
-    }
-  }
-  const here = new Set(layers.map((layer) => layer.id));
+  const libraries = penpot.library.connected.filter((library) => library.id !== file.id);
   return {
     id: file.id,
     name: file.name,
     data: rawOf(file),
-    layers,
-    origins: [...origins.values()].filter((origin) => !here.has(origin.id)),
-    boards: boards.sort((a, b) => a.name.localeCompare(b.name)),
-    libraries: librariesOf(file.id),
+    libraries: libraries.map((library) => ({
+      id: library.id,
+      name: library.name,
+      data: rawOf(library),
+    })),
     tokens: tokensOf(),
+    pages: file.pages.map((page) => page.id),
   };
 }
 
-const librariesOf = (file: string) =>
-  penpot.library.connected
-    .filter((library) => library.id !== file)
-    .map((library) => ({ id: library.id, name: library.name, data: rawOf(library) }));
+/** Reads a page little by little, so that Penpot can be used meanwhile. */
+export async function readPage(page: Page): Promise<RawPage> {
+  const read: RawPage = { id: page.id, layers: [], origins: [], boards: [] };
+  const origins = new Origins();
+  let since = Date.now();
 
-const types = ['color', 'typography', 'fontWeights'] as const;
-
-/** The tokens that some words can have, with their value in the themes that are on. */
-export function tokensOf(): Token[] {
-  const tokens = new Map<string, Token>();
-  for (const set of penpot.library.local.tokens.sets) {
-    if (!set.active) continue;
-    for (const token of set.tokens) {
-      const type = types.find((name) => name === token.type);
-      if (type) tokens.set(token.name, { name: token.name, type, value: valueOf(token) });
+  const visit = async (shape: Shape, place: Place): Promise<void> => {
+    if (Date.now() - since > workFor) {
+      await rest();
+      since = Date.now();
     }
-  }
-  return [...tokens.values()].sort((a, b) => a.name.localeCompare(b.name));
-}
+    const layer = readLayer(shape, place, origins);
+    read.layers.push(layer);
+    const inside: Place = {
+      path: [...place.path, shape.name],
+      screen: place.screen,
+      component: layer.component,
+    };
+    for (const child of childrenOf(shape)) await visit(child, inside);
+  };
 
-const valueOf = (token: { resolvedValueString: string | undefined; value: unknown }) =>
-  token.resolvedValueString ??
-  (typeof token.value === 'string' ? token.value : JSON.stringify(token.value));
+  for (const shape of childrenOf(page.root)) {
+    const screen = isScreen(shape) ? shape.id : null;
+    if (screen) {
+      read.boards.push({ id: screen, name: shape.name, page: page.name, width: shape.width });
+    }
+    await visit(shape, { path: [], screen, component: '' });
+  }
+  read.origins = origins.all();
+  return read;
+}

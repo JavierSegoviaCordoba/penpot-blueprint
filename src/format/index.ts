@@ -3,6 +3,7 @@ export * from './component';
 export * from './datum';
 export * from './document';
 export * from './field';
+export * from './keys';
 export * from './layer';
 export * from './look';
 export * from './screen';

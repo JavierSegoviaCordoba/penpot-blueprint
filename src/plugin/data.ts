@@ -1,6 +1,6 @@
 import type { PluginData } from '@penpot/plugin-types';
 import type { Raw, Write } from '../bridge/messages';
-import { fileKeys, namespace } from '../format';
+import { fileKeys, namespace } from '../format/keys';
 import { findShape } from './shapes';
 
 /** Everything that this plugin has saved in a layer or in a file. */

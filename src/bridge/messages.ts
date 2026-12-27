@@ -48,15 +48,29 @@ export interface RawLibrary {
   data: Raw;
 }
 
-export interface RawFile {
+/** What is read at once, however big the file is. */
+export interface RawHeader {
   id: string;
   name: string;
   data: Raw;
+  libraries: RawLibrary[];
+  tokens: Token[];
+  /** The ids of its pages, which come one by one after it. */
+  pages: string[];
+}
+
+export interface RawPage {
+  id: string;
+  layers: RawLayer[];
+  /** The layers that its copies follow, of this file or of a library. */
+  origins: RawOrigin[];
+  boards: Board[];
+}
+
+export interface RawFile extends RawHeader {
   layers: RawLayer[];
   origins: RawOrigin[];
   boards: Board[];
-  libraries: RawLibrary[];
-  tokens: Token[];
 }
 
 /** One key that changes. `was` is what the window saw: if it is another thing now, nothing is written. */
@@ -77,16 +91,19 @@ export interface Paint {
 
 export type ToPlugin =
   | { type: 'ready' }
-  | { type: 'read' }
+  /** The person was in the design and comes back. */
+  | { type: 'back' }
   | { type: 'write'; writes: Write[] }
   | { type: 'paint'; texts: Paint[] }
   | { type: 'go'; id: string }
   | { type: 'picture'; id: string };
 
 export type ToWindow =
-  | { type: 'file'; file: RawFile; selected: string[]; theme: string }
-  | { type: 'layers'; layers: RawLayer[] }
+  | { type: 'file'; file: RawHeader; theme: string }
+  | { type: 'page'; page: RawPage }
+  | { type: 'layers'; layers: RawLayer[]; origins: RawOrigin[] }
   | { type: 'data'; data: Raw }
+  | { type: 'tokens'; tokens: Token[] }
   | { type: 'selected'; ids: string[] }
   | { type: 'theme'; theme: string }
   | { type: 'conflict'; writes: Write[] }

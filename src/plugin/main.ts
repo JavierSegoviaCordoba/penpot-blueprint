@@ -1,52 +1,27 @@
 import type { ToPlugin, ToWindow, Write } from '../bridge/messages';
 import { rawOf, revision, write } from './data';
-import { placeOf, readLayer } from './layer';
 import { paint } from './paint';
-import { scan } from './scan';
-import { findShape } from './shapes';
+import { Reader } from './reader';
+import { activeThemes, tokensOf } from './tokens';
 import { go, pictureOf } from './view';
 
 // The file is the only place where the data is. The window asks for changes, and shows what comes back.
 
 const send = (message: ToWindow) => penpot.ui.sendMessage(message);
-const selected = () => penpot.selection.map((shape) => shape.id);
-
-let reading = false;
-let again = false;
-
-/** Reads the file and shows it. If somebody asks meanwhile, it is read once more at the end. */
-async function read() {
-  again = reading;
-  if (reading) return;
-  reading = true;
-  try {
-    revision.isNew();
-    const file = await scan();
-    if (file) send({ type: 'file', file, selected: selected(), theme: penpot.theme });
-  } finally {
-    reading = false;
-  }
-  if (again) await read();
-}
-
-function readLayers(ids: string[]) {
-  const shapes = ids.map(findShape).filter((shape) => shape !== null);
-  if (shapes.length) {
-    send({ type: 'layers', layers: shapes.map((shape) => readLayer(shape, placeOf(shape))) });
-  }
-}
+const reader = new Reader(send);
 
 function save(writes: Write[]) {
   if (!write(writes)) {
     send({ type: 'conflict', writes });
-    void read();
+    reader.readFile();
     return;
   }
+  reader.written();
   const targets = new Set(writes.map((change) => change.target));
   if (targets.delete('file') && penpot.currentFile) {
     send({ type: 'data', data: rawOf(penpot.currentFile) });
   }
-  readLayers([...targets]);
+  reader.readLayers([...targets]);
 }
 
 let watched: { id: string; listener: symbol } | undefined;
@@ -56,15 +31,20 @@ function watch([id]: string[]) {
   if (id === watched?.id) return;
   if (watched) penpot.off(watched.listener);
   watched = id
-    ? { id, listener: penpot.on('shapechange', () => readLayers([id]), { shapeId: id }) }
+    ? { id, listener: penpot.on('shapechange', () => reader.readLayers([id]), { shapeId: id }) }
     : undefined;
 }
 
 function select() {
-  const ids = selected();
-  readLayers(ids.slice(0, 1));
+  const ids = penpot.selection.map((shape) => shape.id);
+  reader.readLayers(ids.slice(0, 1));
   send({ type: 'selected', ids });
   watch(ids);
+}
+
+function readFile() {
+  reader.readFile();
+  select();
 }
 
 async function sendPicture(id: string) {
@@ -75,23 +55,28 @@ async function sendPicture(id: string) {
 penpot.ui.open('Penpot Blueprint', `?theme=${penpot.theme}`, { width: 400, height: 720 });
 penpot.on('selectionchange', select);
 penpot.on('themechange', (theme) => send({ type: 'theme', theme }));
-penpot.on('filechange', () => void read());
-penpot.on('contentrollback', () => void read());
+penpot.on('pagechange', () => reader.visited());
+penpot.on('filechange', readFile);
+penpot.on('contentrollback', readFile);
 
-/** Another person or another program wrote in the file. */
-function lookForOthers() {
-  if (!reading && revision.isNew()) void read();
-  setTimeout(lookForOthers, 2000);
+let themes = activeThemes();
+
+/** What Penpot does not tell: another person or program wrote in the file, or there is another theme. */
+function lookAround() {
+  if (revision.isNew()) readFile();
+  const now = activeThemes();
+  if (now !== themes) send({ type: 'tokens', tokens: tokensOf() });
+  themes = now;
+  setTimeout(lookAround, 1500);
 }
-setTimeout(lookForOthers, 2000);
+setTimeout(lookAround, 1500);
 
 penpot.ui.onMessage<ToPlugin>((message) => {
   switch (message.type) {
     case 'ready':
-      watch(selected());
-      return void read();
-    case 'read':
-      return void read();
+      return readFile();
+    case 'back':
+      return reader.readVisited();
     case 'write':
       return save(message.writes);
     case 'paint':

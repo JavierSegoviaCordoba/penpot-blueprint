@@ -20,7 +20,6 @@ const site = defineConfig({
   base: './',
   server: { port: 4401, strictPort: true, cors: true },
   preview: { port: 4401, strictPort: true, cors: true },
-  build: { rolldownOptions: { input: ['index.html', 'demo.html'] } },
   test: { environment: 'happy-dom', include: ['test/**/*.test.{ts,tsx}'] },
 });
 

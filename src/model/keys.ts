@@ -11,8 +11,11 @@ export const slug = (words: string) =>
     .replace(/[^a-z0-9]+/g, '_')
     .replace(/^_+|_+$/g, '');
 
-/** A key for a text that has none: where it is, and the start of what it says. */
-export function suggestKey(file: File, layer: Layer, template: string): string {
+/**
+ * A key for a text: where it is, and the start of what it says. `mine` is the one that it has now, when
+ * no other text has it.
+ */
+export function suggestKey(file: File, layer: Layer, template: string, mine?: string): string {
   const board = layer.screen ? file.layers.get(layer.screen) : undefined;
   const screen = board && seenOf(file, board).data.screen?.name;
   const area = slug(screen || boardOf(file, layer)?.name || layer.component) || 'common';
@@ -21,7 +24,7 @@ export function suggestKey(file: File, layer: Layer, template: string): string {
   for (let n = 1; ; n++) {
     const free = n === 1 ? key : `${key}_${n}`;
     const taken = translationsOf(file, free);
-    if (!taken || mainForm(taken[sourceOf(file)]) === template) return free;
+    if (!taken || free === mine || mainForm(taken[sourceOf(file)]) === template) return free;
   }
 }
 

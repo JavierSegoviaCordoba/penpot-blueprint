@@ -2,6 +2,7 @@ import type { Write } from '../bridge/messages';
 import {
   encodePart,
   type FixedText,
+  type Piece,
   fileKeys,
   type LayerData,
   type Part,
@@ -9,7 +10,9 @@ import {
   type Words,
 } from '../format';
 import { type File, type Layer, seenOf, sourceOf } from './file';
-import { mainForm } from './plurals';
+import { suggestKey } from './keys';
+import { templateOf } from './pieces';
+import { isPlural, mainForm, toPlural } from './plurals';
 
 const onFile = (file: File, key: string, value: unknown): Write => ({
   target: 'file',
@@ -42,6 +45,49 @@ export const setLanguages = (file: File, languages: string[]): Write[] => [
 export const setWords = (file: File, key: string, language: string, words: Words): Write[] => [
   setString(file, key, { ...file.strings[key], [language]: words }),
 ];
+
+/** A string has a form for each kind of number, or only one text. */
+export function setPlural(file: File, key: string, on: boolean): Write[] {
+  const said = file.strings[key] ?? {};
+  const words = file.languages.map((language) => [
+    language,
+    on ? toPlural(language, said[language]) : mainForm(said[language]),
+  ]);
+  return [setString(file, key, { ...said, ...Object.fromEntries(words) })];
+}
+
+/**
+ * Other pieces for a text. Its string says them too, and so do the layers with the same string and the
+ * same words: a string cannot have two forms. A key that was only proposed follows the new words.
+ */
+export function setPieces(file: File, layer: Layer, text: FixedText, pieces: Piece[]): Write[] {
+  const before = templateOf(layer.words, text.pieces);
+  const now = templateOf(layer.words, pieces);
+  const others = layersThatSay(file, text.key).filter(
+    (other) => other.id !== layer.id && other.words === layer.words,
+  );
+  const proposed =
+    !others.length && text.key && text.key === suggestKey(file, layer, before, text.key);
+  const key = proposed ? suggestKey(file, layer, now, text.key) : text.key;
+  const next: FixedText = { kind: 'fixed', key, ...(pieces.length > 0 && { pieces }) };
+  const writes = [layer, ...others].flatMap((one) => setPart(one, 'text', next));
+  const said = file.strings[text.key];
+  if (!said) return writes;
+  const source = sourceOf(file);
+  const words = isPlural(said[source]) ? said : { ...said, [source]: now };
+  if (key !== text.key) writes.push(setString(file, text.key, undefined));
+  if (key !== text.key || words !== said) writes.push(setString(file, key, words));
+  return writes;
+}
+
+/** The layers that say a string by themselves, and not because of their component. */
+function layersThatSay(file: File, key: string): Layer[] {
+  if (!key) return [];
+  return [...file.layers.values()].filter((layer) => {
+    const { data, own } = seenOf(file, layer);
+    return own.has('text') && data.text?.kind === 'fixed' && data.text.key === key;
+  });
+}
 
 /**
  * A layer says a string. A new one starts with the words of the layer, or takes the translations of the
@@ -97,11 +143,10 @@ export function renameKey(file: File, from: string, to: string): Write[] {
 }
 
 function moveLayers(file: File, from: string[], to: string): Write[] {
-  const writes: Write[] = [];
-  for (const layer of file.layers.values()) {
-    const { data, own } = seenOf(file, layer);
-    if (!own.has('text') || data.text?.kind !== 'fixed' || !from.includes(data.text.key)) continue;
-    writes.push(...setPart(layer, 'text', { ...data.text, key: to }));
-  }
-  return writes;
+  return from
+    .flatMap((key) => layersThatSay(file, key))
+    .flatMap((layer) => {
+      const { text } = seenOf(file, layer).data;
+      return text?.kind === 'fixed' ? setPart(layer, 'text', { ...text, key: to }) : [];
+    });
 }

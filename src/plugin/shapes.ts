@@ -1,7 +1,9 @@
-import type { Page, Shape } from '@penpot/plugin-types';
+import type { Page, Shape, Text } from '@penpot/plugin-types';
 
 export const childrenOf = (shape: Shape | null | undefined): Shape[] =>
   shape && 'children' in shape ? shape.children : [];
+
+export const wordsOf = (shape: Shape) => (shape.type === 'text' ? (shape as Text).characters : '');
 
 export function pageOf(id: string): Page | undefined {
   const here = penpot.currentPage;
