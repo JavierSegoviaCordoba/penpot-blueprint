@@ -1,8 +1,8 @@
-import { type File, seenOf } from '../file';
+import { type File, type Layer, seenOf } from '../file';
 import { type Click, isChoice, type ScreenOf } from '../../format';
 import { screenOf } from '../screens';
 import { setPart } from '../writes';
-import { aboutLayer, dataOf, eachLayer, type Rule, whereIs } from './problem';
+import { aboutLayer, dataOf, eachLayer, type Fix, type Rule, whereIs } from './problem';
 
 /** The screen that a click goes to, or the one that it comes back to from outside. */
 function screenIn(click: Click | null | undefined): ScreenOf | undefined {
@@ -23,6 +23,24 @@ const screenNameOf = (file: File, click: ScreenOf) =>
     ? file.elsewhere.get(click.id)?.name
     : file.boards.find((board) => board.id === click.id)?.name;
 
+/** The prototype says already where it goes: back, or to a board that is a screen. */
+const goesByPrototype = (file: File, { link }: Layer) =>
+  link?.to === 'back' ||
+  (link?.to === 'board' && file.boards.some((board) => board.id === link.id));
+
+/** What the prototype says, as a click. */
+function clicksOfPrototype(file: File, layer: Layer, { as }: Click): Fix[] {
+  const { link } = layer;
+  const role = as && { as };
+  if (link?.to === 'web') {
+    const click: Click = { kind: 'link', url: link.url, ...role };
+    return [{ label: `Open ${link.url}`, writes: setPart(layer, 'click', click) }];
+  }
+  if (link?.to !== 'board' || !goesByPrototype(file, layer)) return [];
+  const click: Click = { kind: 'screen', id: link.id, name: link.name, ...role };
+  return [{ label: `Go to ${link.name}`, writes: setPart(layer, 'click', click) }];
+}
+
 export const undecidedClicks = eachLayer(
   'click-does-nothing',
   'Clicks that do nothing',
@@ -30,12 +48,12 @@ export const undecidedClicks = eachLayer(
     const { click } = dataOf(file, layer);
     if (!click) return;
     const empty =
-      (click.kind === 'undecided' && !isChoice(click.as)) ||
+      (click.kind === 'undecided' && !isChoice(click.as) && !goesByPrototype(file, layer)) ||
       (click.kind === 'screen' && !click.id) ||
       (click.kind === 'action' && !click.description.trim()) ||
       (click.kind === 'link' && !click.url.trim()) ||
       (click.kind === 'outside' && !click.name.trim());
-    return empty ? {} : undefined;
+    return empty ? { proposals: clicksOfPrototype(file, layer, click) } : undefined;
   },
 );
 

@@ -1,6 +1,7 @@
 import type { Shape } from '@penpot/plugin-types';
 import type { RawLayer } from '../bridge/messages';
 import { rawOf } from './data';
+import { linkOf } from './links';
 import type { Origins } from './origins';
 import { boardOf, childrenOf, wordsOf } from './shapes';
 
@@ -45,6 +46,7 @@ export function readLayer(
     component: component || componentOf(shape),
     root,
     variants: root && shape.isComponentMainInstance() ? variantsOf(shape) : [],
+    link: linkOf(shape),
     origins: origins.of(shape),
     data: rawOf(shape),
   };

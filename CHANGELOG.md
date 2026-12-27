@@ -27,4 +27,6 @@
   the color of its picture
 - the boards that are not screens, as a sheet of icons or a page of notes: nothing is asked of them, and
   no click goes to them
+- a click with a link of the prototype of Penpot to a screen, or back, is decided already, and a link to
+  a web is proposed
 - a notice when a program, as penpot-cli, is writing in the same file

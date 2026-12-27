@@ -47,6 +47,35 @@ describe('what is left to fix', () => {
     expect(groups([sample])).toEqual([group]);
   });
 
+  it('is not a click that the prototype decides, and what it says is proposed', () => {
+    const undecided = { kind: 'undecided' as const, as: 'tab' as const };
+    const toPay = { to: 'board' as const, id: 'pay', name: 'Payment' };
+    const url = 'https://example.com/terms';
+    const read = file({
+      layers: [
+        layer({ id: 'goes', link: toPay, says: { click: undecided } }),
+        layer({ id: 'back', link: { to: 'back' }, says: { click: undecided } }),
+        layer({ id: 'gone', link: { ...toPay, id: 'x' }, says: { click: undecided } }),
+        layer({ id: 'web', link: { to: 'web', url }, says: { click: undecided } }),
+        layer({ id: 'half', link: toPay, says: { click: { kind: 'screen', id: '', name: '' } } }),
+      ],
+    });
+    const problems = problemsOf(read);
+    expect(problems.map(({ rule, layers }) => [rule, ...layers])).toEqual(
+      ['gone', 'web', 'half'].map((id) => ['click-does-nothing', id]),
+    );
+    const proposals = problems.flatMap((problem) => problem.proposals ?? []);
+    expect(proposals.map(({ label }) => label)).toEqual([`Open ${url}`, 'Go to Payment']);
+    const next = after(
+      read,
+      proposals.flatMap(({ writes }) => writes),
+    );
+    const clickOf = (id: string) => seenOf(next, next.layers.get(id)!).data.click;
+    expect(clickOf('web')).toEqual({ kind: 'link', url, as: 'tab' });
+    expect(clickOf('half')).toEqual({ kind: 'screen', id: 'pay', name: 'Payment' });
+    expect(problemsOf(next).map(({ layers }) => layers)).toEqual([['gone']]);
+  });
+
   it('is a translation that is missing, or that loses a piece', () => {
     expect(groups([], { a: { en: 'Pay' } })).toEqual(['Not translated']);
     expect(groups([], { a: { en: 'Hi {name}', es: 'Hola' } })).toEqual([

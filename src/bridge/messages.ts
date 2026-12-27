@@ -3,6 +3,10 @@
 /** The saved data of something, key by key, as it is in the file. */
 export type Raw = Record<string, string>;
 
+/** What a click does in the prototype of Penpot. */
+export type RawLink =
+  { to: 'board'; id: string; name: string } | { to: 'web'; url: string } | { to: 'back' };
+
 export interface RawLayer {
   id: string;
   name: string;
@@ -21,6 +25,7 @@ export interface RawLayer {
   root: boolean;
   /** The variants of its component, as `size = compact`. */
   variants: string[];
+  link: RawLink | null;
   /** The layers that it follows as a copy, the nearest first. They can be of a library. */
   origins: string[];
   data: Raw;
