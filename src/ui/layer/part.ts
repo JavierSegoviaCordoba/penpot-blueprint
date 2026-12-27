@@ -8,6 +8,9 @@ export interface PanelProps {
   set: <P extends Part>(part: P, value: LayerData[P]) => void;
 }
 
+/** What a layer is, or how it behaves. */
+export type Group = 'is' | 'behaves';
+
 /** A row of the window: something that a layer can say of itself. */
 export interface PartView {
   part: Part;
@@ -18,6 +21,8 @@ export interface PartView {
   /** What it says when it is closed. */
   summary: (data: LayerData, layer: Layer, file: File) => string;
   Panel: ComponentType<PanelProps>;
+  /** Where it is in the menu that adds it. */
+  group?: Group;
   /** What it has on adding it. The rows without it are always there. */
   start?: (layer: Layer) => LayerData[Part];
   startsOpen?: boolean;

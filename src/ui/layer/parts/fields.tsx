@@ -23,6 +23,7 @@ export const field: PartView = {
   name: 'Field',
   icon: <TextCursorInput />,
   fits: (layer) => isBoard(layer) && !isScreen(layer),
+  group: 'is',
   start: () => ({ type: 'text' }),
   summary: ({ field }) => (field ? typeNames[field.type] : ''),
   Panel: ({ data: { field }, set }) =>
@@ -61,6 +62,7 @@ export const keyboard: PartView = {
   name: 'Keyboard',
   icon: <KeyboardIcon />,
   fits: (layer) => isBoard(layer) && !isScreen(layer),
+  group: 'behaves',
   start: () => ({}),
   summary: ({ keyboard }) => summaryOf(keyboard ?? {}),
   Panel: ({ data: { keyboard }, set }) => {

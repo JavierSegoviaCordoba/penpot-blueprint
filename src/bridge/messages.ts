@@ -107,4 +107,6 @@ export type ToWindow =
   | { type: 'selected'; ids: string[] }
   | { type: 'theme'; theme: string }
   | { type: 'conflict'; writes: Write[] }
+  /** Comes last after each `write`, also if there was a conflict. */
+  | { type: 'written' }
   | { type: 'picture'; id: string; bytes: number[] };

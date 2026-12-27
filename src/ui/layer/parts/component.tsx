@@ -15,6 +15,7 @@ export const native: PartView = {
   name: 'Native component',
   icon: <Smartphone />,
   fits: isMain,
+  group: 'is',
   start: () => ['material', 'apple'],
   summary: ({ native }) =>
     systems
@@ -51,6 +52,7 @@ export const responsive: PartView = {
   name: 'Responsive',
   icon: <SquareStack />,
   fits: (layer) => isMain(layer) && layer.variants.length > 1,
+  group: 'behaves',
   start: (layer) => ({ variant: layer.variants[0] }),
   summary: ({ responsive }) => responsive?.variant ?? '',
   Panel: ({ layer, data, set }) => (
@@ -68,13 +70,21 @@ export const responsive: PartView = {
   ),
 };
 
+const views = [
+  { value: 'month', label: 'A month' },
+  { value: 'week', label: 'A week' },
+  { value: 'months', label: 'The months of a year' },
+  { value: 'year', label: 'All the months, one after another' },
+] as const;
+
 export const calendar: PartView = {
   part: 'calendar',
   name: 'Calendar',
   icon: <Calendar />,
   fits: (layer) => isComponent(layer) || isBoard(layer),
+  group: 'is',
   start: () => ({ view: 'month' }),
-  summary: ({ calendar }) => calendar?.view ?? '',
+  summary: ({ calendar }) => views.find(({ value }) => value === calendar?.view)?.label ?? '',
   Panel: ({ data, set }) => (
     <>
       <p className="help">The app puts the real days. The ones of the design are samples.</p>
@@ -82,12 +92,7 @@ export const calendar: PartView = {
         <Select
           label="It shows"
           value={data.calendar?.view ?? 'month'}
-          options={[
-            { value: 'month', label: 'A month' },
-            { value: 'week', label: 'A week' },
-            { value: 'months', label: 'The months of a year' },
-            { value: 'year', label: 'All the months, one after another' },
-          ]}
+          options={[...views]}
           onChange={(view) => set('calendar', { view })}
         />
       </Row>
@@ -100,6 +105,7 @@ export const custom: PartView = {
   name: 'Made by hand',
   icon: <PencilRuler />,
   fits: (layer) => layer.picture || isBoard(layer),
+  group: 'is',
   start: (layer) => ({ name: layer.name }),
   summary: ({ custom }) => custom?.name ?? '',
   Panel: ({ data, set }) => (
@@ -123,6 +129,7 @@ export const navigation: PartView = {
   name: 'Navigation',
   icon: <Compass />,
   fits: isBoard,
+  group: 'is',
   start: () => true,
   summary: () => '',
   Panel: () => (
@@ -138,6 +145,7 @@ export const systemBar: PartView = {
   name: 'System bar',
   icon: <PanelTop />,
   fits: isBoard,
+  group: 'is',
   start: () => 'status',
   summary: ({ systemBar }) => (systemBar === 'navigation' ? 'Navigation, below' : 'Status, above'),
   Panel: ({ data, set }) => (

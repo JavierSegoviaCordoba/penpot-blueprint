@@ -64,6 +64,7 @@ export const click: PartView = {
   name: 'Clickable',
   icon: <MousePointerClick />,
   fits: (layer) => !isText(layer) && !isScreen(layer),
+  group: 'behaves',
   start: () => empty.undecided,
   startsOpen: true,
   Panel: ClickPanel,

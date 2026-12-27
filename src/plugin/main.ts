@@ -13,8 +13,8 @@ const reader = new Reader(send);
 function save(writes: Write[]) {
   if (!write(writes)) {
     send({ type: 'conflict', writes });
-    reader.readFile();
-    return;
+    readFile();
+    return send({ type: 'written' });
   }
   reader.written();
   const targets = new Set(writes.map((change) => change.target));
@@ -22,6 +22,7 @@ function save(writes: Write[]) {
     send({ type: 'data', data: rawOf(penpot.currentFile) });
   }
   reader.readLayers([...targets]);
+  send({ type: 'written' });
 }
 
 let watched: { id: string; listener: symbol } | undefined;

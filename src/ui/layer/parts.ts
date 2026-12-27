@@ -4,7 +4,7 @@ import { click } from './parts/click';
 import { calendar, custom, native, navigation, responsive, systemBar } from './parts/component';
 import { field, keyboard } from './parts/fields';
 import { list, scroll } from './parts/lists';
-import { description, effects, picture } from './parts/look';
+import { effects, picture } from './parts/look';
 import { room } from './parts/room';
 import { screen } from './parts/screen';
 import { text } from './parts/text';
@@ -27,6 +27,5 @@ export const parts: PartView[] = [
   navigation,
   systemBar,
   custom,
-  description,
 ];
 export const partView = (part: Part) => parts.find((view) => view.part === part)!;

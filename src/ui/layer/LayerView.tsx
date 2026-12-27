@@ -18,6 +18,7 @@ import { Places } from '../shared/Place';
 import { Problems } from '../shared/Problems';
 import { Translations } from '../shared/Translations';
 import { AddPart } from './AddPart';
+import { Description } from './Description';
 import type { PartView } from './part';
 import { parts } from './parts';
 import { Title } from './Title';
@@ -45,6 +46,16 @@ function OneLayer({ layer }: { layer: Layer }) {
   const reset = (part: Part) => save(resetPart(layer, part));
   const remove = (part: Part) => (seen.inherited[part] == null ? reset(part) : set(part, null));
 
+  const originOf = (part: Part) =>
+    layer.origins.length
+      ? {
+          component: layer.component,
+          inherits: seen.inherited[part] != null,
+          own: seen.own.has(part),
+          onReset: () => reset(part),
+        }
+      : undefined;
+
   const possible = parts.filter((view) => view.fits(layer) || seen.own.has(view.part));
   const shown = possible.filter((view) => !view.start || data[view.part] != null);
   const row = ({ part, name, icon, summary, startsOpen, start, Panel }: PartView) => (
@@ -55,16 +66,7 @@ function OneLayer({ layer }: { layer: Layer }) {
       name={name}
       startsOpen={startsOpen}
       summary={summary(data, layer, file)}
-      from={
-        layer.origins.length
-          ? {
-              component: layer.component,
-              inherits: seen.inherited[part] != null,
-              own: seen.own.has(part),
-              onReset: () => reset(part),
-            }
-          : undefined
-      }
+      from={originOf(part)}
       onRemove={start && (() => remove(part))}
     >
       <Panel layer={layer} data={data} set={set} />
@@ -73,7 +75,17 @@ function OneLayer({ layer }: { layer: Layer }) {
 
   return (
     <>
-      <Title layer={layer}>
+      <Title
+        layer={layer}
+        note={
+          <Description
+            key={layer.id}
+            value={data.description ?? ''}
+            from={originOf('description')}
+            onSave={(words) => (words.trim() ? set('description', words) : remove('description'))}
+          />
+        }
+      >
         {!wrong.length && (
           <span className="chip">
             <Check />

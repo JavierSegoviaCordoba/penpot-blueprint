@@ -1,4 +1,4 @@
-import { AlignLeft, Image, Sparkles } from 'lucide-react';
+import { Image, Sparkles } from 'lucide-react';
 import type { Effects } from '../../../format';
 import { Field } from '../../controls/Field';
 import { Row, Select } from '../../controls/Row';
@@ -48,6 +48,7 @@ export const effects: PartView = {
   name: 'Effects',
   icon: <Sparkles />,
   fits: (layer) => !isText(layer) && !isScreen(layer),
+  group: 'behaves',
   start: () => ({}),
   summary: ({ effects }) => {
     const { spins, glow, appears: how } = effects ?? {};
@@ -85,22 +86,4 @@ export const effects: PartView = {
       </>
     );
   },
-};
-
-export const description: PartView = {
-  part: 'description',
-  name: 'Description',
-  icon: <AlignLeft />,
-  fits: () => true,
-  start: () => '',
-  summary: ({ description }) => description ?? '',
-  Panel: ({ data, set }) => (
-    <Field
-      lines={3}
-      label="Description"
-      placeholder="What the team should know about this layer"
-      value={data.description ?? ''}
-      onSave={(value) => set('description', value)}
-    />
-  ),
 };

@@ -1,13 +1,19 @@
 import { useEffect, useMemo, useReducer, useState } from 'react';
+import { flushSync } from 'react-dom';
 import type { ToPlugin, ToWindow, Write } from '../bridge/messages';
 import { assemble, follow, nothingYet } from './follow';
+import { Turns } from './turns';
 
 export const tell = (message: ToPlugin) => parent.postMessage(message, '*');
 
 /** Asks for changes. What comes back is what the file has. */
 export const save = (writes: Write[]) => {
-  if (writes.length) tell({ type: 'write', writes });
+  if (!writes.length) return;
+  turns.saved();
+  tell({ type: 'write', writes });
 };
+/** Runs it when everything that was asked is in the file, and seen. */
+export const whenSaved = (action: () => void) => turns.whenSaved(action);
 export const goTo = (id: string) => tell({ type: 'go', id });
 
 const listen = (react: (message: ToWindow) => void) => {
@@ -16,21 +22,28 @@ const listen = (react: (message: ToWindow) => void) => {
   return () => removeEventListener('message', onMessage);
 };
 
+let show: (message: ToWindow) => void = () => {};
+const turns = new Turns((message, atOnce) => {
+  if (atOnce) flushSync(() => show(message));
+  else show(message);
+});
+
 export function usePenpot() {
   const [state, dispatch] = useReducer(follow, nothingYet);
   useEffect(() => {
-    const stop = listen((message) => {
+    show = (message) => {
       if (message.type === 'file' || message.type === 'theme') {
         document.documentElement.dataset.theme = message.theme;
       }
       dispatch(message);
-    });
+    };
+    const stops = [turns.listen(), listen((message) => turns.receive(message))];
     // The person comes back from the design, where any text can be another one now.
     const back = () => tell({ type: 'back' });
     addEventListener('focus', back);
     tell({ type: 'ready' });
     return () => {
-      stop();
+      for (const stop of stops) stop();
       removeEventListener('focus', back);
     };
   }, []);

@@ -157,3 +157,34 @@
 .chosen button:hover {
   background: var(--hover);
 }
+.screens.states {
+  grid-template-columns: repeat(4, 1fr);
+}
+.tagged {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 4px 6px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--panel);
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 1px 2px 1px 8px;
+  border-radius: 7px;
+  font-weight: 600;
+  background: var(--tint);
+  overflow-wrap: anywhere;
+}
+.tag .icon {
+  width: 24px;
+  height: 24px;
+}
+.tag svg {
+  width: 13px;
+  height: 13px;
+}

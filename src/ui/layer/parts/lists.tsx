@@ -6,9 +6,10 @@ import { isBoard, type PartView } from '../part';
 
 export const list: PartView = {
   part: 'list',
-  name: 'It repeats',
+  name: 'List',
   icon: <List />,
   fits: (layer) => isBoard(layer) && layer.children > 0,
+  group: 'is',
   start: (layer) => ({ name: layer.name }),
   summary: ({ list }) => list?.name ?? '',
   Panel: ({ layer, data, set }) => (
@@ -29,9 +30,10 @@ export const list: PartView = {
 
 export const scroll: PartView = {
   part: 'scroll',
-  name: 'It scrolls',
+  name: 'Scrolls',
   icon: <MoveVertical />,
   fits: isBoard,
+  group: 'behaves',
   start: () => 'vertical',
   summary: ({ scroll }) => (scroll === 'horizontal' ? 'Sideways' : 'Up and down'),
   Panel: ({ data, set }) => (

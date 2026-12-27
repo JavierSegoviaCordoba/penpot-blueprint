@@ -6,6 +6,7 @@ import { Field } from '../../controls/Field';
 import { Row, Select } from '../../controls/Row';
 import { Segments } from '../../controls/Segments';
 import { SwitchRow } from '../../controls/Switch';
+import { StatePicker, States } from '../States';
 import { isScreen, type PanelProps, type PartView } from '../part';
 
 const sizes = [
@@ -59,13 +60,9 @@ function ScreenPanel({ layer, set }: PanelProps) {
         />
       </Row>
       <Row label="State">
-        <Field
-          label="State"
-          placeholder="Empty, Failed… if it is one"
-          value={screen.state ?? ''}
-          onSave={(state) => change({ state })}
-        />
+        <StatePicker value={screen.state ?? ''} onPick={(state) => change({ state })} />
       </Row>
+      <States layer={layer} />
       <SwitchRow
         label="Opened from outside"
         help="A link of an email, a notification…"

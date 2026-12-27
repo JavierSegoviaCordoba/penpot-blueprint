@@ -14,8 +14,8 @@ read and write.
 | **Text**                 | It is fixed, with a key and its translations, or it is data of the app. Some of its words can be data, or have their own color and weight by token |
 | **Space**                | How many lines it has at most, and what happens if it is too long                                                                                  |
 | **Clickable**            | It goes to a screen, does an action or opens a web                                                                                                 |
-| **Screen**               | Its name, its window, how it opens, and the state that it draws                                                                                    |
-| **Lists**                | It repeats, or it scrolls                                                                                                                          |
+| **Screen**               | Its name, its window, how it opens, and the state that it draws, found among the ones of the file                                                  |
+| **Lists**                | A list of data, or it scrolls                                                                                                                      |
 | **Fields**               | What is written in it, its error, and what the keyboard does                                                                                       |
 | **Pictures and effects** | A picture of the app, its glow, what spins and how it appears                                                                                      |
 | **Components**           | The native one of Android or iOS, its responsive variant, a calendar, a navigation, a bar of the system, or something made by hand                 |

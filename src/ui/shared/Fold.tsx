@@ -60,7 +60,7 @@ export function Fold({
   );
 }
 
-function Origin({ component, inherits, own, onReset }: FromComponent) {
+export function Origin({ component, inherits, own, onReset }: FromComponent) {
   return (
     <div className="origin">
       <small>{own ? 'Only in this copy' : `From the component ${component}`}</small>

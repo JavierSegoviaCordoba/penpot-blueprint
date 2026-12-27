@@ -2,6 +2,8 @@ import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from 
 
 export interface Choice {
   value: string;
+  /** What is read, if it is not the value. */
+  label?: string;
   icon?: ReactNode;
   detail?: string;
 }
@@ -86,7 +88,7 @@ export function Combo({
               onClick={() => pick(choice)}
             >
               {choice.icon}
-              <span>{choice.value}</span>
+              <span>{choice.label ?? choice.value}</span>
               {choice.detail && <small>{choice.detail}</small>}
             </li>
           ))}

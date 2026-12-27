@@ -314,3 +314,32 @@ button.line:hover {
 .line.two small {
   overflow-wrap: anywhere;
 }
+.adding h2 {
+  padding: 8px 10px 2px;
+  font-size: 12px;
+  color: var(--soft);
+}
+.note {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 2px 0 0 -6px;
+  padding: 3px 6px;
+  border-radius: 7px;
+  font-size: 12px;
+  text-align: left;
+  color: var(--soft);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.note:hover {
+  background: var(--hover);
+}
+.note svg {
+  width: 12px;
+  height: 12px;
+}
+.title .field,
+.title .origin {
+  margin-top: 6px;
+}

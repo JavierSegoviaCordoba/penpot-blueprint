@@ -1,7 +1,12 @@
 import { Plus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { includes, Search } from '../controls/Search';
-import type { PartView } from './part';
+import type { Group, PartView } from './part';
+
+const groups: [Group, string][] = [
+  ['is', 'What it is'],
+  ['behaves', 'How it behaves'],
+];
 
 /** The rows that a layer can have and has not. */
 export function AddPart({
@@ -38,7 +43,12 @@ export function AddPart({
       </button>
     );
   }
-  const found = options.filter((option) => includes(option.name, search));
+  const found = groups
+    .map(([group, name]) => ({
+      name,
+      views: options.filter((view) => view.group === group && includes(view.name, search)),
+    }))
+    .filter(({ views }) => views.length);
   const add = (view: PartView | undefined) => {
     if (!view) return;
     setOpen(false);
@@ -52,13 +62,18 @@ export function AddPart({
         placeholder="Add…"
         value={search}
         onChange={setSearch}
-        onEnter={() => add(found[0])}
+        onEnter={() => add(found[0]?.views[0])}
       />
-      {found.map((view) => (
-        <button className="line" key={view.part} onClick={() => add(view)}>
-          {view.icon}
-          <b>{view.name}</b>
-        </button>
+      {found.map(({ name, views }) => (
+        <div role="group" aria-label={name} key={name}>
+          <h2>{name}</h2>
+          {views.map((view) => (
+            <button className="line" key={view.part} onClick={() => add(view)}>
+              {view.icon}
+              <b>{view.name}</b>
+            </button>
+          ))}
+        </div>
       ))}
       {!found.length && <p className="help">This layer has nothing like that.</p>}
     </div>

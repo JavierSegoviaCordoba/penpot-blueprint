@@ -15,6 +15,7 @@ export const room: PartView = {
   name: 'Space',
   icon: <RectangleHorizontal />,
   fits: isText,
+  group: 'behaves',
   start: () => ({ lines: 1, tooLong: 'ellipsis' }),
   summary: ({ room }) =>
     room ? `${room.lines} ${room.lines === 1 ? 'line' : 'lines'} · ${tooLong[room.tooLong]}` : '',
