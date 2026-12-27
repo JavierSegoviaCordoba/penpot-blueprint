@@ -65,7 +65,7 @@ penpot-cli extension add http://localhost:4401/manifest.json
 | Command                                                             |                                                                        |
 | ------------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | `penpot-cli blueprint json "Shop/App" --out app.json`               | The whole file as one JSON                                             |
-| `penpot-cli blueprint put "Shop/App" app.json`                      | The file ends as that JSON                                             |
+| `penpot-cli blueprint put "Shop/App" app.json`                      | Each layer and each string of that JSON ends as there                  |
 | `penpot-cli blueprint text "Shop/App" "Payment > title"`            | A fixed text, with a key; or `--data price`                            |
 | `penpot-cli blueprint translate "Shop/App" payment.title es "Pago"` | What a text says in a language                                         |
 | `penpot-cli blueprint click "Shop/App" "Pay now" --screen Payment`  | What a click does; or `--action`, `--link`, `--outside` or `--missing` |
@@ -76,6 +76,12 @@ penpot-cli extension add http://localhost:4401/manifest.json
 | `penpot-cli fix "Shop/App" --from blueprint`                        | Writes what has only one right answer                                  |
 
 A value that Blueprint would not understand is refused, and an open window sees each change at once.
+
+### For AI agents
+
+[`skills/penpot-blueprint`](skills/penpot-blueprint/SKILL.md) is a plain [Agent Skill](https://agentskills.io) about how to
+model a design with it, that people can read as a guide too. Copy or link its folder where your agent reads its
+skills. [AGENTS.md](AGENTS.md) is for changing this project.
 
 ### Development
 
