@@ -2,7 +2,7 @@ import { type File, type Layer, seenOf } from '../file';
 import { type Click, isChoice, type ScreenOf } from '../../format';
 import { screenOf } from '../screens';
 import { setPart } from '../writes';
-import { aboutLayer, dataOf, eachLayer, type Fix, type Rule, whereIs } from './problem';
+import { aboutLayer, dataOf, eachLayer, type Fix, isAsked, type Rule, whereIs } from './problem';
 
 /** The screen that a click goes to, or the one that it comes back to from outside. */
 function screenIn(click: Click | null | undefined): ScreenOf | undefined {
@@ -46,7 +46,7 @@ export const undecidedClicks = eachLayer(
   'Clicks that do nothing',
   (file, layer) => {
     const { click } = dataOf(file, layer);
-    if (!click) return;
+    if (!click || !isAsked(layer)) return;
     const empty =
       (click.kind === 'undecided' && !isChoice(click.as) && !goesByPrototype(file, layer)) ||
       (click.kind === 'screen' && !click.id) ||

@@ -45,6 +45,7 @@ export async function readPage(page: Page): Promise<RawPage> {
       path: [...place.path, shape.name],
       screen: place.screen,
       component: layer.component,
+      hidden: layer.hidden,
     };
     for (const child of childrenOf(shape)) await visit(child, inside);
   };
@@ -54,7 +55,7 @@ export async function readPage(page: Page): Promise<RawPage> {
     if (screen) {
       read.boards.push({ id: screen, name: shape.name, page: page.name, width: shape.width });
     }
-    await visit(shape, { path: [], screen, component: '' });
+    await visit(shape, { path: [], screen, component: '', hidden: false });
   }
   read.origins = origins.all();
   return read;

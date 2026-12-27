@@ -21,6 +21,8 @@ export interface RawLayer {
   screen: string | null;
   /** The component that it is part of. */
   component: string;
+  /** It is not seen, or it is inside something that is not. */
+  hidden: boolean;
   /** It is the whole component, and not a layer inside it. */
   root: boolean;
   /** The variants of its component, as `size = compact`. */

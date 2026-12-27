@@ -20,6 +20,7 @@ export function layer({ says = {}, data, ...rest }: Sample): RawLayer {
     path: [],
     screen: 'home',
     component: '',
+    hidden: false,
     root: false,
     variants: [],
     link: null,

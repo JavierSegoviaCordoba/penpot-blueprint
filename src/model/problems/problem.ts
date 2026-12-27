@@ -61,4 +61,7 @@ export const aboutLayer = (file: File, layer: Layer): Found => ({
   layers: [layer.id],
 });
 
+/** A hidden piece of a copy is as its component says: nothing is asked of what is not seen. */
+export const isAsked = ({ hidden, origins }: Layer) => !hidden || !origins.length;
+
 export const dataOf = (file: File, layer: Layer) => seenOf(file, layer).data;

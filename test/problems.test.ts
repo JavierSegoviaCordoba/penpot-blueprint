@@ -47,6 +47,24 @@ describe('what is left to fix', () => {
     expect(groups([sample])).toEqual([group]);
   });
 
+  it('is not what a hidden piece of a copy leaves to its component', () => {
+    const undecided = { kind: 'undecided' as const };
+    const copy = { origins: ['main'], hidden: true };
+    const asked = (more: object) =>
+      problemsOf(
+        file({
+          layers: [
+            layer({ id: 'words', words: 'Title', ...more }),
+            layer({ id: 'button', says: { click: undecided }, ...more }),
+          ],
+        }),
+      ).length;
+    expect(asked(copy)).toBe(0);
+    expect(asked({ ...copy, hidden: false })).toBe(2);
+    // Nobody else says what a layer that is not a copy means
+    expect(asked({ hidden: true })).toBe(2);
+  });
+
   it('is not a click that the prototype decides, and what it says is proposed', () => {
     const undecided = { kind: 'undecided' as const, as: 'tab' as const };
     const toPay = { to: 'board' as const, id: 'pay', name: 'Payment' };

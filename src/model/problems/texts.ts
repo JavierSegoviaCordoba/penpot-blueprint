@@ -3,10 +3,11 @@ import { keysThatSay } from '../keys';
 import { lostPieces, templateOf } from '../pieces';
 import { isPlural } from '../plurals';
 import { chooseKey, setWords } from '../writes';
-import { dataOf, eachLayer, whereIs } from './problem';
+import { dataOf, eachLayer, isAsked, whereIs } from './problem';
 
 export const undecidedTexts = eachLayer('text-to-decide', 'Texts to decide', (file, layer) => {
   if (layer.kind !== 'text' || !layer.words.trim() || dataOf(file, layer).text) return;
+  if (!isAsked(layer)) return;
   return { detail: `${whereIs(file, layer)}: is it fixed or data?` };
 });
 
@@ -16,6 +17,7 @@ export const textsWithoutKey = eachLayer(
   (file, layer) => {
     const { text } = dataOf(file, layer);
     if (layer.kind !== 'text' || text?.kind !== 'fixed' || text.key) return;
+    if (!isAsked(layer)) return;
     const template = templateOf(layer.words, text.pieces);
     return {
       proposals: keysThatSay(file, template)

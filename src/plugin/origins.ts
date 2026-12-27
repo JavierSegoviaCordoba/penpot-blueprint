@@ -1,6 +1,7 @@
 import type { Shape } from '@penpot/plugin-types';
 import type { RawOrigin } from '../bridge/messages';
 import { rawOf } from './data';
+import { nestedOriginOf } from './nested';
 import { wordsOf } from './shapes';
 
 /**
@@ -12,7 +13,7 @@ export class Origins {
 
   /** The ids of the layers that a copy follows, the nearest first. */
   of(shape: Shape): string[] {
-    const origin = shape.componentRefShape();
+    const origin = shape.componentRefShape() ?? nestedOriginOf(shape);
     if (!origin) return [];
     const known = this.read.get(origin.id);
     if (known) return [known.id, ...known.origins];

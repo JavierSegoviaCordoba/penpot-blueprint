@@ -11,14 +11,19 @@ export interface Place {
   screen: string | null;
   /** The component that has it. Empty if it has to be looked for. */
   component: string;
+  /** Something that it is in is not seen. */
+  hidden: boolean;
 }
 
 export function placeOf(shape: Shape): Place {
   const board = boardOf(shape);
   const path: string[] = [];
-  for (let at = shape; at.id !== board.id && at.parent; at = at.parent)
+  let hidden = false;
+  for (let at = shape; at.id !== board.id && at.parent; at = at.parent) {
     path.unshift(at.parent.name);
-  return { path, screen: isScreen(board) ? board.id : null, component: '' };
+    hidden ||= at.parent.hidden;
+  }
+  return { path, screen: isScreen(board) ? board.id : null, component: '', hidden };
 }
 
 export const isScreen = (shape: Shape) =>
@@ -30,7 +35,7 @@ const hasPicture = (shape: Shape) =>
 
 export function readLayer(
   shape: Shape,
-  { path, screen, component }: Place,
+  { path, screen, component, hidden }: Place,
   origins: Origins,
 ): RawLayer {
   const root = shape.isComponentRoot();
@@ -44,6 +49,7 @@ export function readLayer(
     path,
     screen,
     component: component || componentOf(shape),
+    hidden: hidden || shape.hidden,
     root,
     variants: root && shape.isComponentMainInstance() ? variantsOf(shape) : [],
     link: linkOf(shape),
