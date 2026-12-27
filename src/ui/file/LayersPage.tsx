@@ -18,6 +18,7 @@ const ofComponents: Part[] = [
 /** The layers that have some of those parts: the ones of the screens, and the components. */
 export const layersWith = (file: File, parts: Part[]): Layer[] =>
   [...file.layers.values()].filter((layer) => {
+    if (layer.aside) return false;
     const { data, own } = seenOf(file, layer);
     return parts.some((part) => {
       const every = layer.screen && !ofComponents.includes(part);

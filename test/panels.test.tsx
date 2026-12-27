@@ -104,6 +104,21 @@ describe('what is picked and not written', () => {
     expect(set).toHaveBeenLastCalledWith('screen', { ...trips, outside: 'A notification' });
   });
 
+  it('is that a board is not a screen, and then nothing else is asked', async () => {
+    const { set, user } = open('screen', layer({ id: 'home', name: 'Home' }));
+    expect(screen.getByRole('textbox', { name: 'Name of the screen' })).toBeTruthy();
+    await user.click(screen.getByRole('switch', { name: /Not a screen/ }));
+    expect(set).toHaveBeenLastCalledWith('screen', null);
+    cleanup();
+    const icons = layer({ id: 'home', name: 'Home', says: { screen: null } });
+    const next = open('screen', icons);
+    expect(screen.queryByRole('textbox')).toBeNull();
+    expect(screen.getAllByRole('switch')).toHaveLength(1);
+    await next.user.click(screen.getByRole('switch', { name: /Not a screen/ }));
+    const page = { name: 'Home', size: 'narrow', opens: 'page' };
+    expect(next.set).toHaveBeenLastCalledWith('screen', page);
+  });
+
   it('is the shadow of a component with the color of its picture', async () => {
     const main = layer({ id: 'a', root: true, screen: null, says: { effects: {} } });
     const { set, user } = open('effects', main);

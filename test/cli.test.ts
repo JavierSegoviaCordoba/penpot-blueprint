@@ -211,6 +211,29 @@ describe('the commands', () => {
     await expect(run(read, 'set', ['Trips', 'button', 'colour', '1'])).rejects.toThrow('no part');
   });
 
+  it('list the screens in the library, without the boards that are not', async () => {
+    const notes = layer({ id: 'pay', name: 'Payment', screen: 'pay', says: { screen: null } });
+    const shop = file({ layers: [layer({ id: 'home', name: 'Home' }), notes] });
+    const entry = { name: 'Payment', file: 'file', fileName: 'Trips', page: 'App' };
+    shop.raw.data['screen:pay'] = JSON.stringify(entry);
+    const written: Operation[] = [];
+    const context = {
+      options: {},
+      file: async () => 'file',
+      read: async () => shop,
+      write: async (_: string, ops: Operation[]) => written.push(...ops) && 0,
+    };
+    await commands.screens.run(context as never, ['Library', 'Trips']);
+    expect(written.map(({ key, value }) => [key, value && JSON.parse(value).name])).toEqual([
+      ['screen:home', 'Home'],
+      ['screen:pay', null],
+    ]);
+    await expect(run(shop, 'click', ['Trips', 'home'], { screen: 'Payment' })).rejects.toThrow(
+      'there is no screen "Payment"',
+    );
+    await expect(run(shop, 'state', ['Trips', 'pay', 'Empty'])).rejects.toThrow('not a screen');
+  });
+
   it('say the state of a screen', async () => {
     const next = await run(read, 'state', ['Trips', 'home', 'Empty'], { of: 'Trips' });
     expect(next.layers.home.screen).toEqual({

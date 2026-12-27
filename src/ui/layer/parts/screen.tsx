@@ -25,7 +25,25 @@ const opens: Record<ScreenData['opens'], string> = {
   menu: 'As a menu, next to its button',
 };
 
-function ScreenPanel({ layer, set }: PanelProps) {
+/** A board is a screen until somebody says that it is not. */
+function ScreenPanel(props: PanelProps) {
+  const { layer, data, set } = props;
+  const { file } = useOpened();
+  const isNot = data.screen === null;
+  return (
+    <>
+      <SwitchRow
+        label="Not a screen"
+        help="Icons, notes… Nothing is made of this board"
+        on={isNot}
+        onChange={(on) => set('screen', on ? null : screenOf(file, layer))}
+      />
+      {!isNot && <ScreenRows {...props} />}
+    </>
+  );
+}
+
+function ScreenRows({ layer, set }: PanelProps) {
   const { file } = useOpened();
   const screen = screenOf(file, layer);
   const change = (next: Partial<ScreenData>) => {
@@ -101,7 +119,8 @@ export const screen: PartView = {
   fits: isScreen,
   startsOpen: true,
   Panel: ScreenPanel,
-  summary: (_, layer, file) => {
+  summary: (data, layer, file) => {
+    if (data.screen === null) return 'Not a screen';
     const { name, state, size } = screenOf(file, layer);
     return [name, state, sizes.find((one) => one.value === size)?.label]
       .filter(Boolean)

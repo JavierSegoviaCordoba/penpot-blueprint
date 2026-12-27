@@ -25,4 +25,6 @@
 - the drawer as a way to open a screen, and what opens a screen from outside
 - the component that is the notice of the screens under construction, and the shadow of a component with
   the color of its picture
+- the boards that are not screens, as a sheet of icons or a page of notes: nothing is asked of them, and
+  no click goes to them
 - a notice when a program, as penpot-cli, is writing in the same file

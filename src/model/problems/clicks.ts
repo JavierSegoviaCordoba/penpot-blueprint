@@ -59,7 +59,7 @@ export const clicksWithOldName: Rule = {
       const { data, own } = seenOf(file, layer);
       const { click } = data;
       const screen = screenIn(click);
-      if (!own.has('click') || !click || !screen) return [];
+      if (layer.aside || !own.has('click') || !click || !screen) return [];
       const name = screenNameOf(file, screen);
       if (name === undefined || name === screen.name) return [];
       return {

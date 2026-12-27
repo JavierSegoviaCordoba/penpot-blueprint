@@ -54,6 +54,10 @@ The exact values are in [`src/format`](../src/format).
 A board without `screen` is a page with the name of the board: `narrow` if it has less than 600 of
 width, and `wide` if not.
 
+A board whose `screen` is `null`, as `{ "of": "<the id of the board>", "value": null }`, is not a screen:
+it is a sheet of icons, or a page of notes. Nothing is made of it, but the components that are in it are
+still components. A click cannot go to it.
+
 ### A click
 
 | `kind`      | What it does                      | The rest                                                                                             |

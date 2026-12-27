@@ -17,6 +17,8 @@ import { type Seen, see } from './see';
 
 export interface Layer extends RawLayer {
   read: LayerRead;
+  /** It is in a board that is not a screen, and not in a component there: nobody makes it. */
+  aside?: true;
 }
 export interface Origin extends RawOrigin {
   read: LayerRead;
@@ -32,6 +34,7 @@ export interface Strings {
 export interface File {
   raw: RawFile;
   layers: Map<string, Layer>;
+  /** The ones that are screens. */
   boards: Board[];
   tokens: Token[];
   languages: string[];
@@ -54,6 +57,12 @@ export function readFile(raw: RawFile): File {
   );
   for (const layer of layers.values()) origins.set(layer.id, layer);
 
+  const boards = raw.boards.filter(({ id }) => {
+    const board = layers.get(id);
+    return !board || see(board, origins).data.screen !== null;
+  });
+  leaveAside(raw.boards, boards, layers);
+
   const seen = new Map<string, Seen>();
   const uses = new Map<string, Layer[]>();
   for (const layer of layers.values()) {
@@ -67,7 +76,7 @@ export function readFile(raw: RawFile): File {
   return {
     raw,
     layers,
-    boards: raw.boards,
+    boards,
     tokens: raw.tokens,
     languages: languagesOf(raw.data[fileKeys.languages], faults),
     strings: stringsOf(raw.data, faults),
@@ -80,6 +89,18 @@ export function readFile(raw: RawFile): File {
     uses,
     elsewhere: elsewhereOf(raw),
   };
+}
+
+/** A board that is not a screen has icons or notes, and what is in it is of no screen. */
+function leaveAside(all: Board[], screens: Board[], layers: Map<string, Layer>) {
+  const others = new Set(all.filter((board) => !screens.includes(board)).map(({ id }) => id));
+  if (!others.size) return;
+  for (const layer of layers.values()) {
+    if (!layer.screen || !others.has(layer.screen)) continue;
+    layer.screen = null;
+    const inMain = layer.component && !layer.origins.length;
+    if (!inMain) layer.aside = true;
+  }
 }
 
 function languagesOf(text: string | undefined, faults: Fault[]): string[] {
