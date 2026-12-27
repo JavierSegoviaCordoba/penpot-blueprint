@@ -124,7 +124,7 @@ export const navigation: PartView = {
   icon: <Compass />,
   fits: isBoard,
   start: () => true,
-  summary: () => 'It stays between screens',
+  summary: () => '',
   Panel: () => (
     <p className="help">
       A menu or a bar of tabs: it stays in its place when the screen changes, also in the ones that

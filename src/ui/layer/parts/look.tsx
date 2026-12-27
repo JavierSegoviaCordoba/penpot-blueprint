@@ -93,7 +93,7 @@ export const description: PartView = {
   icon: <AlignLeft />,
   fits: () => true,
   start: () => '',
-  summary: ({ description }) => description || 'Empty',
+  summary: ({ description }) => description ?? '',
   Panel: ({ data, set }) => (
     <Field
       lines={3}

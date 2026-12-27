@@ -86,7 +86,7 @@ export const pages: Page[] = [
     id: 'json',
     name: 'JSON',
     icon: <Braces />,
-    value: () => 'What other programs read',
+    value: () => '',
     View: () => <Json value={documentOf(useOpened().file)} />,
   },
 ];

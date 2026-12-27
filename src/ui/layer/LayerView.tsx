@@ -110,7 +110,7 @@ function OneLayer({ layer }: { layer: Layer }) {
         }}
       />
       <section>
-        <Fold id="json" icon={<Braces />} name="JSON" summary="Of this layer">
+        <Fold id="json" icon={<Braces />} name="JSON">
           <Json
             value={{
               [layer.id]: ownOf(seen),
