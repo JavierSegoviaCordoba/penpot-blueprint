@@ -4,6 +4,7 @@
 
 ### Added
 
+- what a picture does under the pointer: a light sweeps over it, it comes closer, or both
 - what a layer means, saved in the Penpot file: texts, translations, plurals, clicks, screens, lists,
   fields, keyboard, effects, pictures, special components and descriptions
 - the copies have what their component says, also from a library, and also when they were swapped or are

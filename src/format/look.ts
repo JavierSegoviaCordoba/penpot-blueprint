@@ -10,6 +10,11 @@ export const Effects = z.strictObject({
   glow: z.enum(['reflection', 'color', 'shadow']).optional(),
   /** How it comes into the screen. */
   appears: z.enum(['fade', 'slide', 'grow']).optional(),
+  /** What a picture does under the pointer: a light sweeps over it, or it comes closer. */
+  hover: z
+    .array(z.enum(['shine', 'zoom']))
+    .nonempty()
+    .optional(),
 });
 export type Effects = z.infer<typeof Effects>;
 

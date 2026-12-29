@@ -158,3 +158,14 @@ describe('what is picked and not written', () => {
     expect(set).toHaveBeenLastCalledWith('accessibleName', 'The day before');
   });
 });
+
+describe('what a picture does under the pointer', () => {
+  it('is kept in one order, and left out with nothing', async () => {
+    const thumb = layer({ id: 'a', picture: true, says: { effects: { hover: ['zoom'] } } });
+    const { set, user } = open('effects', thumb);
+    await user.click(screen.getByRole('switch', { name: /It shines under the pointer/ }));
+    expect(set).toHaveBeenLastCalledWith('effects', { hover: ['shine', 'zoom'] });
+    await user.click(screen.getByRole('switch', { name: /It comes closer under the pointer/ }));
+    expect(set).toHaveBeenLastCalledWith('effects', { hover: undefined });
+  });
+});

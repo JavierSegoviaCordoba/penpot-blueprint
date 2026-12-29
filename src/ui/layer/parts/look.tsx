@@ -52,6 +52,8 @@ const glowsOf = (layer: Layer) =>
     return value === 'shadow' ? isMain(layer) : layer.picture;
   });
 const appears = { none: 'At once', fade: 'Fades in', slide: 'Slides in', grow: 'Grows' };
+const hovers = { shine: 'It shines', zoom: 'It comes closer' };
+type Hover = keyof typeof hovers;
 const optionsOf = <T extends string>(names: Record<T, string>) =>
   Object.entries(names).map(([value, label]) => ({ value: value as T, label: label as string }));
 
@@ -63,12 +65,27 @@ export const effects: PartView = {
   group: 'behaves',
   start: () => ({}),
   summary: ({ effects }) => {
-    const { spins, glow, appears: how } = effects ?? {};
-    return [spins && 'Spins', glow && 'Glow', how && appears[how]].filter(Boolean).join(' · ');
+    const { spins, glow, appears: how, hover } = effects ?? {};
+    const under = hover?.map((one) => hovers[one].toLowerCase()).join(' and ');
+    return [
+      spins && 'Spins',
+      glow && 'Glow',
+      how && appears[how],
+      under && `Under the pointer, ${under}`,
+    ]
+      .filter(Boolean)
+      .join(' · ');
   },
   Panel: ({ layer, data, set }) => {
     const effects = data.effects ?? {};
     const change = (next: Effects) => set('effects', { ...effects, ...next });
+    const hover = (one: Hover, on: boolean) => {
+      const all = (Object.keys(hovers) as Hover[]).filter((other) =>
+        other === one ? on : effects.hover?.includes(other),
+      );
+      const [first, ...rest] = all;
+      change({ hover: first && [first, ...rest] });
+    };
     return (
       <>
         <SwitchRow
@@ -87,6 +104,15 @@ export const effects: PartView = {
             />
           </Row>
         )}
+        {layer.picture &&
+          (Object.keys(hovers) as Hover[]).map((one) => (
+            <SwitchRow
+              key={one}
+              label={`${hovers[one]} under the pointer`}
+              on={!!effects.hover?.includes(one)}
+              onChange={(on) => hover(one, on)}
+            />
+          ))}
         <Row label="It appears">
           <Select
             label="It appears"
