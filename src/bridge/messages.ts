@@ -41,6 +41,8 @@ export interface RawLayer {
   link: RawLink | null;
   /** The layers that it follows as a copy, the nearest first. They can be of a library. */
   origins: string[];
+  /** It follows one, and it is not known which. */
+  lost?: true;
   data: Raw;
 }
 

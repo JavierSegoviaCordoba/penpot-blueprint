@@ -21,15 +21,18 @@ const card = {
   strokes: [{ ...line, strokeAlignment: 'outer' }],
   children: [text('000000000002', 1), text('000000000001', null)],
 };
+let style = '.a {}';
 const flags = { naturalChildOrdering: false };
 
 beforeEach(() => {
   flags.naturalChildOrdering = false;
+  style = '.a {}';
   vi.stubGlobal('penpot', {
+    version: '2.20.0',
     flags,
     currentPage: { getShapeById: () => card, root: { id: 'root' } },
     generateMarkup: ([shape]: { id: string }[]) => shape.id.slice(-1),
-    generateStyle: () => '.a {}',
+    generateStyle: () => style,
     generateFontFaces: () => Promise.reject(new Error('no network')),
   });
 });
@@ -59,4 +62,21 @@ it('a text has the color that Penpot forgets, and only that one', async () => {
   const { css, fonts } = (await drawingOf('card'))!;
   expect(css).toBe('.a {}\n[class*="000000000001"] .text-node { color: rgba(201, 42, 26, 1) }');
   expect(fonts).toBe('');
+});
+
+describe('what Penpot 2.20 says wrong', () => {
+  const [wrong, right] = ['start', 'end'].map((side) => `border-end-${side}-radius: 8px`);
+
+  it('is put right in that version, and not in the ones after it', async () => {
+    style = wrong;
+    const old = (await drawingOf('card'))!;
+    expect(old.css).toContain(right);
+    expect(old.places.card).toEqual([0, 0]);
+    for (const version of ['2.21.0', '3.0', 'develop']) {
+      Object.assign(penpot, { version });
+      const { css, places } = (await drawingOf('card'))!;
+      expect(css).toContain(wrong);
+      expect(places).toEqual({});
+    }
+  });
 });

@@ -24,6 +24,8 @@
   letters or only its icon. What its box does in the design is filled at once in all the texts that lack it,
   and an amount of money with an ellipsis is something to fix
 - what could not be saved is said, and what was written in the field stays there to try it again
+- penpot-cli writes only over what it read: if somebody changed it meanwhile, nothing is written
+- a layer of a copy that has another name than in its component, and nobody can say which one it is, is said
 - a page that cannot be read is said, with its reason, and the others are read
 - the strings that no layer says, in a list, with a button that takes one away
 - more to fix: a board that nobody has decided, what only some variants of a component say, data in a layer

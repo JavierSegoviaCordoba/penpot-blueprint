@@ -1,7 +1,7 @@
 import type { Shape } from '@penpot/plugin-types';
 import type { RawOrigin } from '../bridge/messages';
 import { rawOf } from './data';
-import { nestedOriginOf } from './nested';
+import { nestedOriginOf, unknown } from './nested';
 import { wordsOf } from './shapes';
 
 /**
@@ -10,11 +10,14 @@ import { wordsOf } from './shapes';
  */
 export class Origins {
   private readonly read = new Map<string, RawOrigin>();
+  /** The layers that follow another one, and it is not known which. */
+  readonly lost = new Set<string>();
 
   /** The ids of the layers that a copy follows, the nearest first. */
   of(shape: Shape): string[] {
     const origin = shape.componentRefShape() ?? nestedOriginOf(shape);
-    if (!origin) return [];
+    if (origin === unknown) this.lost.add(shape.id);
+    if (!origin || origin === unknown) return [];
     const known = this.read.get(origin.id);
     if (known) return [known.id, ...known.origins];
     // It is known before its own origins are asked, so that a circle has an end.

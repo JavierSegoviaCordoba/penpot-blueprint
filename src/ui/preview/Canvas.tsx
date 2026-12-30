@@ -1,7 +1,6 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import type { Drawing } from '../../bridge/messages';
 import type { Saying } from '../../model/saying';
-import { withItsCorners } from './corners';
 import { sceneOf } from './scene';
 import { restoreWords, sayWords } from './words';
 
@@ -39,7 +38,7 @@ export function Canvas({
     for (const [id, text] of Object.entries(words)) restoreWords(said, id, text);
     for (const saying of sayings) if ('runs' in saying) sayWords(said, saying.id, saying.runs);
     const style = document.createElement('style');
-    style.textContent = base + withItsCorners(drawing.css);
+    style.textContent = base + drawing.css;
     const board = document.createElement('div');
     board.className = 'board';
     board.style.cssText = `position: absolute; overflow: hidden; display: flex; flex-direction: column; transform-origin: 0 0; width: ${drawing.width}px; height: ${drawing.height}px`;

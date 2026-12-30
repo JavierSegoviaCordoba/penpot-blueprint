@@ -1,7 +1,9 @@
 import type { Board, Group, Shape, Text } from '@penpot/plugin-types';
 import type { Drawing, OpenedBox } from '../bridge/messages';
+import { withItsCorners } from './corners';
 import { forgottenColor, listOf, lookOf } from './look';
 import { boardOf, childrenOf, findShape } from './shapes';
+import { isUpTo } from './version';
 
 /** The board where a layer is, as the HTML that Penpot itself makes of it. It only reads. */
 export async function drawingOf(id: string): Promise<Drawing | undefined> {
@@ -11,7 +13,7 @@ export async function drawingOf(id: string): Promise<Drawing | undefined> {
   const { colors, ...found } = look(board);
   const html = markupOf(board);
   const styles = penpot.generateStyle([board], { type: 'css', includeChildren: true });
-  const css = [styles, ...colors].join('\n');
+  const css = [withItsCorners(styles), ...colors].join('\n');
   // Without its fonts it is still a view.
   const fonts = await penpot.generateFontFaces([board]).catch(() => '');
   const { name, width, height } = board;
@@ -35,6 +37,8 @@ function look(board: Shape) {
   const opened: Drawing['opened'] = {};
   const words: Drawing['words'] = {};
   const colors: string[] = [];
+  // TODO: take it away when Penpot puts in its place the drawing of a layer with a line around it
+  const isMisplaced = isUpTo(2, 20);
   for (const shape of within(board)) {
     const { id, center, width, height } = shape;
     if (shape.type === 'text') {
@@ -42,7 +46,7 @@ function look(board: Shape) {
       words[id] = characters;
       const color = forgottenColor(fills);
       if (color) colors.push(`[class*="${id.slice(24)}"] .text-node { color: ${color} }`);
-    } else places[id] = [center.x - width / 2, center.y - height / 2];
+    } else if (isMisplaced) places[id] = [center.x - width / 2, center.y - height / 2];
     if (isOneVector(shape) && hasText(shape)) opened[id] = openedOf(shape);
   }
   return { places, opened, words, colors };

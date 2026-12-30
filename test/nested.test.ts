@@ -46,6 +46,12 @@ function shape({
   return made;
 }
 
+/** The id of the layer that it follows. */
+const followedBy = (one: Shape) => {
+  const origin = nestedOriginOf(one);
+  return typeof origin === 'object' ? origin.id : origin;
+};
+
 const text = (id: string, name = 'label', more: Partial<Sample> = {}) =>
   shape({ id, name, type: 'text', ...more });
 
@@ -61,28 +67,28 @@ describe('the layer that a nested copy follows', () => {
       children: [text('copy icon', 'icon'), label],
     });
     shape({ id: 'card', root: true, children: [shape({ id: 'row', children: [swapped] })] });
-    expect(nestedOriginOf(label)?.id).toBe('words');
-    expect(nestedOriginOf(swapped)?.id).toBe('button');
+    expect(followedBy(label)).toBe('words');
+    expect(followedBy(swapped)).toBe('button');
   });
 
   it('is none for a layer that only the outer component has', () => {
     const own = text('own');
     shape({ id: 'card', root: true, children: [own] });
-    expect(nestedOriginOf(own)).toBeUndefined();
+    expect(followedBy(own)).toBeUndefined();
   });
 
   it('is found by its place when the copy has another name', () => {
     const renamed = text('renamed', 'pay now');
     const copy = shape({ id: 'pay', of: button(), children: [text('copy icon', 'icon'), renamed] });
     shape({ id: 'card', root: true, children: [copy] });
-    expect(nestedOriginOf(renamed)?.id).toBe('words');
+    expect(followedBy(renamed)).toBe('words');
   });
 
   it('is found by its place among several with its name', () => {
     const twins = [text('first'), text('second')];
     const main = shape({ id: 'pair', root: true, children: [text('one'), text('two')] });
     shape({ id: 'card', root: true, children: [shape({ id: 'copy', of: main, children: twins })] });
-    expect(twins.map((twin) => nestedOriginOf(twin)?.id)).toEqual(['one', 'two']);
+    expect(twins.map((twin) => followedBy(twin))).toEqual(['one', 'two']);
   });
 
   it('is not guessed when the copy has other layers', () => {
@@ -93,7 +99,20 @@ describe('the layer that a nested copy follows', () => {
       children: [text('copy label'), added, text('x')],
     });
     shape({ id: 'card', root: true, children: [copy] });
-    expect(nestedOriginOf(added)).toBeUndefined();
+    expect(followedBy(added)).toBe('unknown');
+    const origins = new Origins();
+    expect(origins.of(added)).toEqual([]);
+    expect([...origins.lost]).toEqual(['added']);
+  });
+
+  it('is not guessed by its place when another one has another name too', () => {
+    const [a, b] = [text('a', 'pay'), text('b', 'now')];
+    shape({
+      id: 'card',
+      root: true,
+      children: [shape({ id: 'pay', of: button(), children: [a, b] })],
+    });
+    expect([a, b].map(followedBy)).toEqual(['unknown', 'unknown']);
   });
 
   it('is of the inner component when that one was swapped too', () => {
@@ -107,7 +126,7 @@ describe('the layer that a nested copy follows', () => {
       root: true,
       children: [shape({ id: 'line', of: row, children: [action] })],
     });
-    expect(nestedOriginOf(label)?.id).toBe('chip words');
+    expect(followedBy(label)).toBe('chip words');
   });
 
   it('gives what each component says, the nearest first', () => {

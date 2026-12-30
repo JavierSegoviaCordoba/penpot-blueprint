@@ -11,6 +11,9 @@ export const undecidedTexts = eachLayer('text-to-decide', 'Texts to decide', (fi
   if (text?.kind === 'data' && !text.name.trim())
     return { detail: 'what is the name of its data?' };
   if (text) return;
+  if (layer.lost) {
+    return { detail: 'which one of its component is it? Give it the same name, or say what it is' };
+  }
   return { detail: 'is it fixed or data?' };
 });
 

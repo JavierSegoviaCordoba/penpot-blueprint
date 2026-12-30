@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import type { Drawing } from '../src/bridge/messages';
-import { withItsCorners } from '../src/ui/preview/corners';
 import { sceneOf } from '../src/ui/preview/scene';
 import { restoreWords, sayWords } from '../src/ui/preview/words';
 
@@ -53,12 +52,6 @@ describe('the HTML of Penpot', () => {
     const svg = '<div class="glyph"><svg id="screenshot-g" viewBox="98 198 24 24"></svg></div>';
     const scene = sceneOf(drawing(`<div>${svg}</div>`, { places: { g: [100, 200] } }));
     expect(scene.querySelector('svg')!.style.transform).toBe('translate(-2px, -2px)');
-  });
-
-  it('has its bottom corners where they are', () => {
-    expect(withItsCorners('border-end-start-radius: 8px; border-start-end-radius: 4px')).toBe(
-      'border-end-end-radius: 8px; border-start-end-radius: 4px',
-    );
   });
 
   it('has the layers of a box that Penpot gives as one vector', () => {

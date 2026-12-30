@@ -41,6 +41,7 @@ export function readLayer(
 ): RawLayer {
   const root = shape.isComponentRoot();
   const set = root && shape.isComponentMainInstance() ? setOf(shape) : undefined;
+  const follows = origins.of(shape);
   return {
     id: shape.id,
     name: shape.name,
@@ -57,7 +58,8 @@ export function readLayer(
     variants: set ? variantsOf(set) : [],
     set: set?.id ?? '',
     link: linkOf(shape),
-    origins: origins.of(shape),
+    origins: follows,
+    ...(origins.lost.has(shape.id) && { lost: true }),
     data: rawOf(shape),
   };
 }

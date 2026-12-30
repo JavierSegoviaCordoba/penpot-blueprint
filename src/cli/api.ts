@@ -8,6 +8,8 @@ export interface Operation {
   namespace: string;
   key: string;
   value: string | null;
+  /** What it had when it was read. With another thing now, nothing is written. */
+  was?: string | null;
 }
 
 export interface Fault {

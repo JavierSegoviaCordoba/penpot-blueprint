@@ -14,12 +14,13 @@ import {
 import type { Datum, Operation } from './api';
 
 export const opsOf = (writes: Write[]): Operation[] =>
-  writes.map(({ target, key, value }) => ({
+  writes.map(({ target, key, value, was }) => ({
     op: 'plugin-data',
     ...(target !== 'file' && { id: target }),
     namespace,
     key,
     value,
+    was,
   }));
 
 /** Why a value is not right, or nothing. It is asked for everything that penpot-cli writes here. */

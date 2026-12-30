@@ -126,12 +126,11 @@ async function run(
     },
   };
   await commands[name].run(context, args);
-  const writes = written.map(({ id: target = 'file', key, value }) => ({
-    target,
-    key,
-    value,
-    was: null,
-  }));
+  const writes = written.map(({ id: target = 'file', key, value, was = null }) => {
+    const { data } = target === 'file' ? read.raw : read.layers.get(target)!;
+    expect(was).toBe(data[key] || null);
+    return { target, key, value, was };
+  });
   expect(opsOf(writes)).toEqual(written);
   return documentOf(after(read, writes));
 }

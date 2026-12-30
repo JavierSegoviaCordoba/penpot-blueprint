@@ -164,6 +164,7 @@ text is fixed too, but without a key.
 ## To write in it
 
 1. Read the key, and compare it with what you saw before. If it is another thing, somebody changed it.
+   `was` does it in the operation `plugin-data` of penpot-cli.
 2. Write the value, with the `of` of that layer.
 3. Change `revision` in the file, and write who you are in `program`. An open window looks at both, reads
    the file again, and says for a minute that a program is connected.

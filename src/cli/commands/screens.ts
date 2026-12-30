@@ -35,7 +35,12 @@ export const screens: BlueprintCommand = {
     }
     const writes: Write[] = [...entries]
       .filter(([key, value]) => (data[key] ?? '') !== value)
-      .map(([key, value]) => ({ target: 'file', key, value: value || null, was: null }));
+      .map(([key, value]) => ({
+        target: 'file',
+        key,
+        value: value || null,
+        was: data[key] || null,
+      }));
     return c.write(id, opsOf(writes));
   },
 };
