@@ -1,6 +1,6 @@
 import type { Shape } from '@penpot/plugin-types';
 import { describe, expect, it } from 'vitest';
-import { nestedOriginOf } from '../src/plugin/nested';
+import { NestedOrigins } from '../src/plugin/nested';
 import { Origins } from '../src/plugin/origins';
 
 interface Sample {
@@ -48,7 +48,7 @@ function shape({
 
 /** The id of the layer that it follows. */
 const followedBy = (one: Shape) => {
-  const origin = nestedOriginOf(one);
+  const origin = new NestedOrigins().of(one);
   return typeof origin === 'object' ? origin.id : origin;
 };
 
@@ -141,5 +141,19 @@ describe('the layer that a nested copy follows', () => {
     const origins = new Origins();
     expect(origins.of(text('copy', 'label', { follows: inside }))).toEqual(['inside', 'words']);
     expect(origins.all().map(({ data }) => data)).toEqual([{}, { text: 'fixed' }]);
+  });
+
+  it('asks once for the component of a copy, however many layers it has', () => {
+    let asked = 0;
+    const names = ['a', 'b', 'c', 'd'];
+    const main = shape({ id: 'main', root: true, children: names.map((name) => text(name, name)) });
+    const layers = names.map((name) => text(`copy ${name}`, name));
+    const copy = shape({ id: 'copy', of: main, children: layers });
+    const component = copy.component();
+    Object.assign(copy, { component: () => (asked++, component) });
+    shape({ id: 'card', root: true, children: [copy] });
+    const origins = new Origins();
+    expect(layers.map((layer) => origins.of(layer))).toEqual(names.map((name) => [name]));
+    expect(asked).toBe(1);
   });
 });
