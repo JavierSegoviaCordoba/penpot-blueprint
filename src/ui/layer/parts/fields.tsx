@@ -17,6 +17,7 @@ const typeNames: Record<FieldData['type'], string> = {
   date: 'Date',
   search: 'Search',
   code: 'Code, a box for each digit',
+  choice: 'One of a list, chosen',
 };
 
 export const field: PartView = {

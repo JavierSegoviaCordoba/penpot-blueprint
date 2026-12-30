@@ -27,6 +27,8 @@ export const partSchemas = {
   calendar: Calendar,
   custom: Custom,
   navigation: z.literal(true),
+  /** The app gives its data once, and every screen that has it shows the same. */
+  shared: z.literal(true),
   notice: Notice,
   systemBar: SystemBar,
   responsive: Responsive,

@@ -11,6 +11,7 @@ const ofComponents: Part[] = [
   'responsive',
   'calendar',
   'navigation',
+  'shared',
   'systemBar',
   'custom',
 ];

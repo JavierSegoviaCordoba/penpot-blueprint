@@ -9,6 +9,7 @@ import {
   navigation,
   notice,
   responsive,
+  shared,
   systemBar,
 } from './parts/component';
 import { field } from './parts/fields';
@@ -36,6 +37,7 @@ export const parts: PartView[] = [
   responsive,
   calendar,
   navigation,
+  shared,
   notice,
   systemBar,
   custom,

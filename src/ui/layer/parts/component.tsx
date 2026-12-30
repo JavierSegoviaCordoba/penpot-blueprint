@@ -4,6 +4,7 @@ import {
   Compass,
   Construction,
   PanelTop,
+  Share2,
   PencilRuler,
   Smartphone,
   SquareStack,
@@ -181,6 +182,21 @@ export const navigation: PartView = {
     <p className="help">
       A menu or a bar of tabs: it stays in its place when the screen changes, also in the ones that
       are under construction.
+    </p>
+  ),
+};
+
+export const shared: PartView = {
+  part: 'shared',
+  name: 'Shared data',
+  icon: <Share2 />,
+  fits: isMain,
+  group: 'is',
+  start: () => true,
+  summary: () => '',
+  Panel: () => (
+    <p className="help">
+      The header or the menu of the app: it gets its data once, and every screen shows the same.
     </p>
   ),
 };

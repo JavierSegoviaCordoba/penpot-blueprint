@@ -4,6 +4,8 @@
 
 ### Added
 
+- a field that is one of a list, `field.type` `choice`;
+  and `shared`, a component whose data the app gives once
 - what a picture does under the pointer: a light sweeps over it, it comes closer, or both
 - what a layer means, saved in the Penpot file: texts, translations, plurals, clicks, screens, lists,
   fields, keyboard, effects, pictures, special components and descriptions

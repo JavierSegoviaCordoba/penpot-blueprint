@@ -11,6 +11,8 @@ export const fieldTypes = [
   'date',
   'search',
   'code',
+  /** One of a list is chosen: nothing is written in it, and all of it opens the list. */
+  'choice',
 ] as const;
 
 /** Something that a person writes in. */

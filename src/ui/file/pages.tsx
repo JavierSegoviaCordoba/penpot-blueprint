@@ -79,6 +79,7 @@ export const pages: Page[] = [
     'responsive',
     'calendar',
     'navigation',
+    'shared',
     'notice',
     'systemBar',
     'custom',
