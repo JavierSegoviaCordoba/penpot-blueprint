@@ -7,13 +7,49 @@ export interface Segment {
   piece?: Piece;
 }
 
-/** Cuts a text by its pieces. Each one is looked for after the one before it. */
+export interface Placed {
+  piece: Piece;
+  /** Where its words start, or nothing if the text does not say them. */
+  start: number | undefined;
+}
+
+/** Every place where the text says some words, from one on. */
+function startsOf(said: string, words: string, from: number): number[] {
+  const starts: number[] = [];
+  for (let at = words.indexOf(said, from); at >= 0; at = words.indexOf(said, at + 1)) {
+    starts.push(at);
+  }
+  return starts;
+}
+
+/** Where each piece is. It is looked for after the one before it, and leaves as many as it `skips`. */
+export function placesOf(words: string, pieces: Piece[] = []): Placed[] {
+  let at = 0;
+  return pieces.map((piece) => {
+    const start: number | undefined = startsOf(piece.words, words, at)[piece.skips ?? 0];
+    if (start !== undefined) at = start + piece.words.length;
+    return { piece, start };
+  });
+}
+
+/** The pieces, that say with `skips` that they are where they are. */
+export function piecesAt(words: string, placed: Placed[]): Piece[] {
+  let at = 0;
+  return placed.map(({ piece, start }) => {
+    if (start === undefined) return piece;
+    const { skips: _, ...rest } = piece;
+    const skips = startsOf(piece.words, words, at).indexOf(start);
+    at = start + piece.words.length;
+    return skips ? { ...rest, skips } : rest;
+  });
+}
+
+/** Cuts a text by its pieces. */
 export function segmentsOf(words: string, pieces: Piece[] = []): Segment[] {
   const segments: Segment[] = [];
   let at = 0;
-  for (const piece of pieces) {
-    const start = words.indexOf(piece.words, at);
-    if (start < 0) continue;
+  for (const { piece, start } of placesOf(words, pieces)) {
+    if (start === undefined) continue;
     if (start > at) segments.push({ text: words.slice(at, start), start: at, end: start });
     at = start + piece.words.length;
     segments.push({ text: piece.words, start, end: at, piece });
@@ -24,8 +60,9 @@ export function segmentsOf(words: string, pieces: Piece[] = []): Segment[] {
 
 /** The pieces that the text does not say any more. */
 export function lostPieces(words: string, pieces: Piece[] = []): Piece[] {
-  const found = new Set(segmentsOf(words, pieces).map((segment) => segment.piece));
-  return pieces.filter((piece) => !found.has(piece));
+  return placesOf(words, pieces)
+    .filter(({ start }) => start === undefined)
+    .map(({ piece }) => piece);
 }
 
 /**

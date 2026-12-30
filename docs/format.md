@@ -53,7 +53,10 @@ Each part is a key, and its value is `{ "of": "<the id of the layer>", "value": 
 | `accessibleName` | `"Previous day"`: what it is for who can't see it, as an arrow. What has words says it with them                                                                                                                                                                                                                                                                                                                                 |
 | `description`    | `"…"`                                                                                                                                                                                                                                                                                                                                                                                                                            |
 
-The exact values are in [`src/format`](../src/format).
+The exact values are in [`format.schema.json`](format.schema.json), that is made from
+[`src/format`](../src/format). [`format.cases.json`](format.cases.json) has values of every part, right and
+wrong: another reader that says the same of all of them reads this format. A reader refuses what it does
+not know, and never leaves it out in silence.
 
 A board without `screen` is one that nobody has decided: nothing is made of it, and it is something to
 fix. The window proposes a page with the name of the board: `narrow` if it has less than 600 of width,
@@ -108,7 +111,9 @@ which presses the button, or `dismiss`, which closes what is open.
 }
 ```
 
-They are in the order of the text, and `words` is what the design says there. `color`, `weight` and
+They are in the order of the text, and `words` is what the design says there. Each one is looked for after
+the one before it, and with `skips` it leaves that many of the same words: in `3 of 3 seats`,
+`{ "name": "total", "words": "3", "skips": 1, "data": true }` is the second `3`. `color`, `weight` and
 `typography` are names of tokens.
 
 A piece with `data` can be a number too: `{ "name": "count", "words": "3", "data": true, "number": true }`.

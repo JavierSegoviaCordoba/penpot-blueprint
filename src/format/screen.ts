@@ -3,7 +3,7 @@ import { z } from 'zod';
 /** What a board is for the app. */
 export const ScreenData = z.strictObject({
   /** The name of the screen, the same one in its narrow and its wide board. */
-  name: z.string(),
+  name: z.string().trim().min(1),
   /** The windows that this board is drawn for. */
   size: z.enum(['narrow', 'wide', 'both']),
   opens: z.enum(['page', 'dialog', 'sheet', 'panel', 'drawer', 'menu']),

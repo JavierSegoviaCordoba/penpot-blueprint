@@ -1,5 +1,5 @@
 import type { Piece } from '../format';
-import { type Segment, segmentsOf } from './pieces';
+import { piecesAt, placesOf, type Segment } from './pieces';
 
 export interface Range {
   start: number;
@@ -33,9 +33,18 @@ export function rangeOver(from: Range, to: Range, segments: Segment[]): Range {
 
 /** The pieces with a new one in its place: they are always in the order of the text. */
 export function insertPiece(words: string, pieces: Piece[], piece: Piece, at: Range): Piece[] {
-  const before = segmentsOf(words, pieces).filter((s) => s.piece && s.end <= at.start);
-  return [...pieces.slice(0, before.length), piece, ...pieces.slice(before.length)];
+  const placed = placesOf(words, pieces);
+  const next = placed.findIndex(({ start }) => start !== undefined && start >= at.start);
+  placed.splice(next < 0 ? placed.length : next, 0, { piece, start: at.start });
+  return piecesAt(words, placed);
 }
+
+/** Without one of them. The others stay where they are. */
+export const withoutPiece = (words: string, pieces: Piece[], piece: Piece): Piece[] =>
+  piecesAt(
+    words,
+    placesOf(words, pieces).filter((one) => one.piece !== piece),
+  );
 
 /** A name for a piece that has none: `3` is `count`, and `terms of use` is `terms_of_use`. */
 export function pieceName(words: string, taken: string[]): string {

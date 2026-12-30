@@ -17,6 +17,7 @@
   fields, keyboard, effects, pictures, special components and descriptions
 - the copies have what their component says, also from a library, and also when they were swapped or are
   inside another component, and can say another thing
+- a piece of a text can be the second one of the same words, as the last `3` of `3 of 3 seats`
 - words of a text with their own color, weight or typography by token, painted again with each theme
 - the states of a screen, found among the ones of the file, and all of them side by side
 - what happens with a text that is too long, which every text has to say: more lines, an ellipsis, smaller
@@ -33,6 +34,8 @@
 - one button that fixes all that has only one right answer: a key that is gone, a click with the old
   name of its screen, and what the box of a text does when it is too long. What to do with an amount is
   a proposal
+- the format as a [JSON Schema](docs/format.schema.json), and [cases](docs/format.cases.json) that any other
+  reader of it can check itself with
 - an extension for penpot-cli: the whole file as JSON in both ways, commands for texts, translations,
   clicks, states and any other part, and the same list of what is left to fix
 - what is clicked (tab, checkbox, radio, switch), the variants of a field while writing and with an error,

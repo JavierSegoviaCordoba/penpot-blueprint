@@ -10,6 +10,8 @@ export const Piece = z
     name: Name,
     /** What the design says there. */
     words: z.string().min(1),
+    /** How many times the text says those words before, after the piece before it: none without it. */
+    skips: z.int().min(1).optional(),
     /** The app puts it, as the number of `3 seats left`. */
     data: z.literal(true).optional(),
     /** That data is a number. The first one of a text chooses the form of its plural. */

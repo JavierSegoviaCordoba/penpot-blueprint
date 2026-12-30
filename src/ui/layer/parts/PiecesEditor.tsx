@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Piece } from '../../../format';
 import { segmentsOf } from '../../../model/pieces';
-import { insertPiece, type Range, rangeOver, wordsOf } from '../../../model/select';
+import { insertPiece, type Range, rangeOver, withoutPiece, wordsOf } from '../../../model/select';
 import { readableTheme } from '../../contrast';
 import { useOpened } from '../../context';
 import { PiecePanel } from './PiecePanel';
@@ -33,13 +33,13 @@ export function PiecesEditor({
   const colorOf = (piece: Piece) => tokens.find((token) => token.name === piece.color)?.value;
   const colors = pieces.flatMap((piece) => colorOf(piece) ?? []);
   const change = (piece: Piece | undefined) => {
-    const others = pieces.filter((other) => other !== chosen);
     if (!piece) {
       setRange(undefined);
-      return onChange(others);
+      if (chosen) onChange(withoutPiece(words, pieces, chosen));
+      return;
     }
     if (chosen) return onChange(pieces.map((other) => (other === chosen ? piece : other)));
-    onChange(insertPiece(words, others, piece, range!));
+    onChange(insertPiece(words, pieces, piece, range!));
   };
 
   return (
