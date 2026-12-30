@@ -225,6 +225,19 @@ describe('the commands', () => {
     await expect(run(read, 'set', ['Trips', 'button', 'colour', '1'])).rejects.toThrow('no part');
   });
 
+  it('set what is of a whole component in all its variants, and take it away', async () => {
+    const variant = { root: true, screen: null, set: 'chip', variants: ['on = yes', 'on = no'] };
+    const chip = file({ layers: ['yes', 'no'].map((one) => layer({ id: one, ...variant })) });
+    const next = await run(chip, 'set', ['Trips', 'no', 'variants', '{"selected":"on = yes"}']);
+    const variants = { selected: 'on = yes' };
+    expect(next.layers).toEqual({ yes: { variants }, no: { variants } });
+    const said = file({
+      layers: ['yes', 'no'].map((one) => layer({ id: one, ...variant, says: { variants } })),
+    });
+    const none = await run(said, 'set', ['Trips', 'no', 'variants'], { reset: true });
+    expect(none.layers).toEqual({});
+  });
+
   it('list the screens in the library, without the boards that are not', async () => {
     const notes = layer({ id: 'pay', name: 'Payment', screen: 'pay', says: { screen: null } });
     const shop = file({ layers: [layer({ id: 'home', name: 'Home' }), notes] });

@@ -81,7 +81,7 @@ penpot-cli extension add http://localhost:4401/manifest.json
 | `penpot-cli blueprint translate "Shop/App" payment.title es "Pago"` | What a text says in a language                                         |
 | `penpot-cli blueprint click "Shop/App" "Pay now" --screen Payment`  | What a click does; or `--action`, `--link`, `--outside` or `--missing` |
 | `penpot-cli blueprint state "Shop/App" "Trips empty" Empty`         | The state that a board draws                                           |
-| `penpot-cli blueprint set "Shop/App" "Trips" scroll vertical`       | Any part of a layer                                                    |
+| `penpot-cli blueprint set "Shop/App" "Trips" scroll vertical`       | Any part of a layer; `variants`, in all the ones of its component      |
 | `penpot-cli blueprint set "Shop/App" "Icons" screen null`           | That board is not a screen                                             |
 | `penpot-cli fixes "Shop/App" --from blueprint`                      | What is left to fix, the same as in the window                         |
 | `penpot-cli fix "Shop/App" --from blueprint`                        | Writes what has only one right answer                                  |

@@ -1,5 +1,5 @@
 import { type LayerData, partNames, isPart, type Part, partSchemas } from '../../format';
-import { resetPart, setPart } from '../../model/writes';
+import { say, unsay } from '../../model/component';
 import { opsOf } from '../data';
 import { type BlueprintCommand, targetOf } from './command';
 
@@ -13,8 +13,8 @@ export const set: BlueprintCommand = {
     if (!c.options.reset === (value === undefined)) return c.refuse('say a value, or --reset');
     const read = value === undefined ? undefined : valueOf(part, value);
     if (read && 'fault' in read) return c.refuse(`${part}: ${read.fault}`);
-    const { id, layer } = await targetOf(c, name, of);
-    return c.write(id, opsOf(read ? setPart(layer, part, read.value) : resetPart(layer, part)));
+    const { id, file, layer } = await targetOf(c, name, of);
+    return c.write(id, opsOf(read ? say(file, layer, part, read.value) : unsay(file, layer, part)));
   },
 };
 

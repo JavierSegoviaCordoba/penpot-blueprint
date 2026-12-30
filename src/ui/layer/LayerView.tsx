@@ -7,9 +7,9 @@ import {
   TriangleAlert,
 } from 'lucide-react';
 import type { LayerData, Part } from '../../format';
+import { say, unsay } from '../../model/component';
 import { type Layer, seenOf, translationsOf, usesOf } from '../../model/file';
 import { isComplete } from '../../model/plurals';
-import { resetPart, setPart } from '../../model/writes';
 import { save } from '../bridge';
 import { keepOpen, useOpened } from '../context';
 import { Fold } from '../shared/Fold';
@@ -42,8 +42,8 @@ function OneLayer({ layer }: { layer: Layer }) {
   const wrong = problems.filter((problem) => problem.layers.includes(layer.id));
   const textKey = data.text?.kind === 'fixed' ? data.text.key : '';
 
-  const set = <P extends Part>(part: P, value: LayerData[P]) => save(setPart(layer, part, value));
-  const reset = (part: Part) => save(resetPart(layer, part));
+  const set = <P extends Part>(part: P, value: LayerData[P]) => save(say(file, layer, part, value));
+  const reset = (part: Part) => save(unsay(file, layer, part));
   const remove = (part: Part) => (seen.inherited[part] == null ? reset(part) : set(part, null));
 
   const originOf = (part: Part) =>

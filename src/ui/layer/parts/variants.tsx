@@ -16,7 +16,8 @@ function VariantsPanel({ layer, data, set }: PanelProps) {
   return (
     <>
       <p className="help">
-        The variants that draw it when it is chosen, and when it can't be used.
+        The variants that draw it when it is chosen, and when it can't be used. It is said of all
+        its variants at once.
       </p>
       {states.map(({ key, label }) => (
         <OnePicker

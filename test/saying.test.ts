@@ -51,7 +51,7 @@ describe('what a text says in another language', () => {
     const text: TextData = {
       kind: 'fixed',
       key: 'seats',
-      pieces: [{ name: 'n', words: count, data: true }],
+      pieces: [{ name: 'n', words: count, data: true, number: true }],
     };
     const strings = {
       seats: {
@@ -63,7 +63,7 @@ describe('what a text says in another language', () => {
     expect('runs' in saying && saying.runs.map((run) => run.text).join('')).toBe(said);
   });
 
-  it('has the form of the piece that is said to be the number, and not of another one', () => {
+  it('has the form of the piece that is said to be the number, and of no other one', () => {
     const [table, count] = [
       { name: 'table', words: '1', data: true as const },
       { name: 'count', words: '3', data: true as const },
@@ -80,7 +80,9 @@ describe('what a text says in another language', () => {
       return 'runs' in saying && saying.runs.map((run) => run.text).join('');
     };
     expect(said([table, { ...count, number: true }])).toBe('Mesa 1: 3 plazas');
-    expect(said([table, count])).toBe('Mesa 1: 3 plaza');
+    expect(said([{ ...table, number: true }, count])).toBe('Mesa 1: 3 plaza');
+    // Nobody says which one it is, and it is not guessed.
+    expect(said([table, count])).toBe('Mesa 1: 3 plazas');
   });
 
   it('is of a string of a library too, and its languages can be chosen', () => {

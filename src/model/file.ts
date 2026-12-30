@@ -43,6 +43,8 @@ export interface File {
   libraries: Strings[];
   faults: Fault[];
   seen: Map<string, Seen>;
+  /** The variants of each component that has them, by the id of the board that they are in. */
+  sets: Map<string, Layer[]>;
   /** The screens of other files, listed in this one or in a library, by the id of their board. */
   elsewhere: Map<string, ScreenEntry>;
   /** The layers of the screens that say each string. */
@@ -87,6 +89,10 @@ export function readFile(raw: RawFile): File {
     faults,
     seen,
     uses,
+    sets: Map.groupBy(
+      [...layers.values()].filter((layer) => layer.set && isMain(layer)),
+      (layer) => layer.set,
+    ),
     elsewhere: elsewhereOf(raw),
   };
 }

@@ -1,4 +1,4 @@
-import type { Shape, Text } from '@penpot/plugin-types';
+import type { Shape, Text, Variants } from '@penpot/plugin-types';
 import type { RawLayer } from '../bridge/messages';
 import { boxOf } from './box';
 import { rawOf } from './data';
@@ -40,6 +40,7 @@ export function readLayer(
   origins: Origins,
 ): RawLayer {
   const root = shape.isComponentRoot();
+  const set = root && shape.isComponentMainInstance() ? setOf(shape) : undefined;
   return {
     id: shape.id,
     name: shape.name,
@@ -53,7 +54,8 @@ export function readLayer(
     component: component || componentOf(shape),
     hidden: hidden || shape.hidden,
     root,
-    variants: root && shape.isComponentMainInstance() ? variantsOf(shape) : [],
+    variants: set ? variantsOf(set) : [],
+    set: set?.id ?? '',
     link: linkOf(shape),
     origins: origins.of(shape),
     data: rawOf(shape),
@@ -63,11 +65,12 @@ export function readLayer(
 const componentOf = (shape: Shape) =>
   shape.isComponentInstance() ? (shape.componentRoot()?.component()?.name ?? '') : '';
 
-function variantsOf(shape: Shape): string[] {
+function setOf(shape: Shape): Variants | undefined {
   const component = shape.component();
-  if (!component?.isVariant()) return [];
-  const { variants } = component;
-  if (!variants) return [];
+  return (component?.isVariant() && component.variants) || undefined;
+}
+
+function variantsOf(variants: Variants): string[] {
   return variants.properties.flatMap((property) =>
     variants.currentValues(property).map((value) => `${property} = ${value}`),
   );

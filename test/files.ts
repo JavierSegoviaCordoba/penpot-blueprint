@@ -23,6 +23,7 @@ export function layer({ says = {}, data, ...rest }: Sample): RawLayer {
     hidden: false,
     root: false,
     variants: [],
+    set: '',
     link: null,
     origins: [],
     data: { ...Object.fromEntries(parts), ...data },

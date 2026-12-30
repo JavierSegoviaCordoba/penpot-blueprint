@@ -111,7 +111,8 @@ They are in the order of the text, and `words` is what the design says there. `c
 `typography` are names of tokens.
 
 A piece with `data` can be a number too: `{ "name": "count", "words": "3", "data": true, "number": true }`.
-When the string has plural forms, the first piece with `number` is the one that chooses the form.
+When the string has plural forms, the first piece with `number` is the one that chooses the form. Without
+any, nobody has said the quantity, and it is something to fix.
 
 ### The variants of a component
 
@@ -125,8 +126,8 @@ design. Each part can be missing, and then nobody has said it: a component witho
 chosen, whatever the names of its variants are.
 
 The names are the ones of its properties and values, as `property = value`. A name that the component
-does not have is something to fix. A copy has what its own variant says, so every variant of the
-component says it, and the same.
+does not have is something to fix. A copy has what its own variant says, so it is written in all
+the variants of the component, and the same: another thing in one of them is something to fix.
 
 ### What a copy has
 

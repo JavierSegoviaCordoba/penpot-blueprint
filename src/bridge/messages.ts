@@ -36,6 +36,8 @@ export interface RawLayer {
   root: boolean;
   /** The variants of its component, as `size = compact`. */
   variants: string[];
+  /** The board that has it with the other variants of its component. Empty without them. */
+  set: string;
   link: RawLink | null;
   /** The layers that it follows as a copy, the nearest first. They can be of a library. */
   origins: string[];

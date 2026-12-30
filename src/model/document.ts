@@ -1,6 +1,7 @@
 import type { Write } from '../bridge/messages';
 import { type Document, type LayerData, type Part, partNames } from '../format';
 import { type File, type Layer, seenOf } from './file';
+import { same } from './same';
 import { resetPart, setLanguages, setPart, setString } from './writes';
 
 /** The whole file as the JSON that other programs read. */
@@ -57,12 +58,3 @@ function layerTo(file: File, layer: Layer, says: LayerData): Write[] {
     return said[part] === undefined ? [] : resetPart(layer, part);
   });
 }
-
-/** The order of the keys of an object does not matter. */
-const same = (a: unknown, b: unknown) => sorted(a) === sorted(b);
-const sorted = (value: unknown) =>
-  JSON.stringify(value, (_, inside) =>
-    inside && typeof inside === 'object' && !Array.isArray(inside)
-      ? Object.fromEntries(Object.entries(inside).sort(([a], [b]) => (a < b ? -1 : 1)))
-      : inside,
-  );

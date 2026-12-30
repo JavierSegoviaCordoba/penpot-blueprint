@@ -68,7 +68,8 @@ penpot-cli blueprint set "Shop/App" "Calendar > previous" accessibleName "Previo
 - **Data is a text until somebody says that it is a number**, with `"number": true`: a count is one, and a code or a phone is not. The number of a string with
   plural forms says it in its piece.
 - **The names of the variants say nothing by themselves.** `variants` says which one is of what is chosen, which one of what can't be used, and which properties
-  the app can change in the copies. Say the same in every variant: a copy has what its own one says. After renaming
+  the app can change in the copies. It is of the whole component: the window and `set` write it in all of
+  its variants, but `put` and `do` write only where you say. After renaming
   a variant, look at `fixes`.
 - **Every text says what happens if it is too long**, with `room`, in its component: `{"tooLong":"wrap"}`, one or more lines with an `ellipsis`, or `shrink`. `fixes --from blueprint` finds the ones that do not, with the answer that their box gives. An amount of money never has an ellipsis: it gets smaller, or takes more lines.
 - **A text that does not fit in another language is a fault of the design.** Mend the component (more lines, an ellipsis, room to grow), and not only the translation.

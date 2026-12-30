@@ -1,5 +1,6 @@
 import { ChevronRight } from 'lucide-react';
 import type { Part } from '../../format';
+import { togetherWith } from '../../model/component';
 import { boardOf, type File, type Layer, seenOf } from '../../model/file';
 import { goTo } from '../bridge';
 import { useOpened, useTab } from '../context';
@@ -25,9 +26,14 @@ export const layersWith = (file: File, parts: Part[]): Layer[] =>
     const { data, own } = seenOf(file, layer);
     return parts.some((part) => {
       const every = layer.screen && !ofComponents.includes(part);
+      if (part === 'variants' && !isFirst(file, layer)) return false;
       return data[part] != null && (every || own.has(part));
     });
   });
+
+/** All the variants of a component say it, and one is enough here. */
+const isFirst = (file: File, layer: Layer) =>
+  togetherWith(file, layer).find((one) => seenOf(file, one).data.variants) === layer;
 
 export function LayersPage({ parts }: { parts: Part[] }) {
   const { file } = useOpened();
