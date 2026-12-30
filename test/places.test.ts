@@ -52,6 +52,7 @@ describe('data where nobody reads it', () => {
     ['what only a component is', { native: ['apple'] }, {}],
     ['a list that is a component', { list: { name: 'trips' } }, { root: true, screen: null }],
     ['the screen of a layer', { screen: { name: 'Home', size: 'narrow', opens: 'page' } }, {}],
+    ['a calendar inside a component', { calendar: { view: 'month' } }, { component: 'Card' }],
     ['a sideways screen', { scroll: 'horizontal' }, { id: 'home' }],
     ['the shadow of a copy', { effects: { glow: 'shadow' } }, { root: true, origins: ['x'] }],
   ])('is %s', (_, says, more) => {

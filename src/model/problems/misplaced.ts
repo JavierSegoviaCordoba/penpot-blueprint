@@ -38,7 +38,9 @@ function whyNot(file: File, layer: Layer, part: Part): string | undefined {
 function kindOf(layer: Layer): string {
   if (isMain(layer)) return 'a component';
   if (layer.top) return 'a whole screen';
-  return layer.kind === 'text' ? 'a text' : 'a layer, and not a component';
+  if (layer.kind === 'text') return 'a text';
+  if (layer.origins.length) return 'a copy';
+  return layer.component ? 'a layer of a component' : 'a layer of a screen';
 }
 
 const foundIn = (file: File, layer: Layer, part: Part, detail: string): Found => ({

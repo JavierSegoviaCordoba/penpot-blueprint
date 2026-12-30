@@ -11,7 +11,7 @@ vi.mock(import('../src/ui/bridge'), async (real) => ({ ...(await real()), save: 
 
 it('asks a name for screen readers, and saves nothing until it is written', async () => {
   const user = userEvent.setup();
-  const read = file({ layers: [layer({ id: 'a', name: 'Icons / arrow' })] });
+  const read = file({ layers: [layer({ id: 'a', name: 'arrow', component: 'Pager' })] });
   render(
     <OpenedContext value={{ file: read, problems: [], selected: ['a'], theme: 'light' }}>
       <LayerView />

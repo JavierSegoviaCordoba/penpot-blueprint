@@ -139,12 +139,14 @@ used has none, and the ones that have it are clicked in the same way.
 
 ### Where each part can be
 
-| Layer                              | Parts                                                                      |
-| ---------------------------------- | -------------------------------------------------------------------------- |
-| A component                        | All but `text`, `room`, `screen`, `list` and `progress`                    |
-| A whole screen                     | `screen` and `scroll`, that is not `horizontal`                            |
-| A text                             | `text`, `room` and `click`; in a copy, `keyboard`, `effects` and `picture` |
-| Any other layer, also a whole copy | All but `text`, `room`, `screen` and what only a component is              |
+| Layer                    | Parts                                                                                                                          |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| A component              | All but `text`, `room`, `screen`, `list` and `progress`                                                                        |
+| A whole screen           | `screen` and `scroll`, that is not `horizontal`                                                                                |
+| A text                   | `text`, `room` and `click`; in a copy, `keyboard`, `effects` and `picture` too                                                 |
+| A copy, or a layer of it | `click`, `list`, `scroll`, `field`, `keyboard`, `effects`, `picture`, `custom`, `navigation`, `systemBar` and `accessibleName` |
+| A layer of a component   | `click`, `list`, `scroll`, `keyboard`, `effects`, `picture`, `accessibleName` and `progress`                                   |
+| A layer of a screen      | `click`, `list`, `scroll`, `effects`, `calendar`, `navigation` and `picture`                                                   |
 
 All of them can have a `description`. Only a component is `native`, `responsive` or `shared`, has
 `variants`, is the `notice`, or gives its shadow the color of its picture. Only a component, or a copy of
