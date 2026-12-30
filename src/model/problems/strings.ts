@@ -1,5 +1,5 @@
 import type { File } from '../file';
-import { sourceOf, usesOf } from '../file';
+import { isWhole, sourceOf, usesOf } from '../file';
 import { languageName } from '../languages';
 import { formsOf, piecesIn } from '../pieces';
 import { isComplete, mainForm } from '../plurals';
@@ -70,7 +70,7 @@ export const sameTextTwice: Rule = {
       title: `“${mainForm(file.strings[keys[0]][sourceOf(file)])}”`,
       detail: keys.join(', '),
       layers: keys.flatMap((key) => usersOf(file, key)),
-      proposals: keys.map((keep) => ({
+      proposals: (isWhole(file) ? keys : []).map((keep) => ({
         label: `Keep ${keep}`,
         writes: mergeKeys(
           file,

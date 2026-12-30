@@ -50,6 +50,23 @@ describe('what the window knows', () => {
     ]);
   });
 
+  it('knows how many pages it does not know, and why', () => {
+    let known = follow(file(nothingYet), { type: 'page', page: page('one') });
+    expect(assemble(known)?.unread).toBe(1);
+    known = follow(known, { type: 'unread', page: 'two', why: 'broken' });
+    expect(known.unread).toEqual({ two: 'broken' });
+    known = follow(known, { type: 'page', page: page('two') });
+    expect(known.unread).toEqual({});
+    expect(assemble(known)?.unread).toBe(0);
+  });
+
+  it('says what was not saved until something is', () => {
+    const failed = { type: 'written', id: 1, result: 'failed', why: 'no room' } as const;
+    const known = follow(file(nothingYet), failed);
+    expect(known.notSaved).toMatchObject({ why: 'no room' });
+    expect(follow(known, { type: 'written', id: 2, result: 'done' }).notSaved).toBeUndefined();
+  });
+
   it('forgets everything with another file', () => {
     const known = follow(file(nothingYet), { type: 'page', page: page('one', layer({ id: 'a' })) });
     const other = { ...header, id: 'other' };

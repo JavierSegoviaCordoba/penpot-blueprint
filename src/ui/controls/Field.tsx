@@ -16,7 +16,12 @@ interface FieldProps {
  * meanwhile somewhere else, the field says so and the person decides.
  */
 export function Field({ label, value, placeholder, lines, autoFocus, onSave }: FieldProps) {
-  const [draft, setDraft] = useState<{ text: string; over: string; saving?: boolean }>();
+  const [draft, setDraft] = useState<{
+    text: string;
+    over: string;
+    saving?: true;
+    failed?: true;
+  }>();
   const props = {
     'aria-label': label,
     value: draft?.text ?? value,
@@ -31,18 +36,26 @@ export function Field({ label, value, placeholder, lines, autoFocus, onSave }: F
       if (text === value) return setDraft(undefined);
       setDraft({ ...draft, saving: true });
       onSave(text);
-      whenSaved(() => setDraft((now) => (now?.saving ? undefined : now)));
+      whenSaved((isSaved) =>
+        setDraft((now) => {
+          if (!now?.saving) return now;
+          return isSaved ? undefined : { text: now.text, over: now.over, failed: true };
+        }),
+      );
     },
     onKeyDown: (event: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
       if (event.key === 'Enter' && !lines) event.currentTarget.blur();
       if (event.key === 'Escape') setDraft(undefined);
     },
   };
-  const other = draft && !draft.saving && draft.over !== value;
+  const differs = draft && !draft.saving && draft.text !== value;
+  const other = differs && draft.over !== value;
+  const failed = differs && draft.failed && !other;
   return (
     <span className="field">
       {lines ? <textarea {...props} rows={lines} /> : <input {...props} />}
       {other && <small role="status">Now it says “{value}”. Escape leaves it so.</small>}
+      {failed && <small role="alert">It is not saved. Enter tries it again.</small>}
     </span>
   );
 }

@@ -1,4 +1,4 @@
-import type { ToPlugin, ToWindow, Write } from '../bridge/messages';
+import type { Result, ToPlugin, ToWindow, Write } from '../bridge/messages';
 import { rawOf, revision, write } from './data';
 import { drawingOf } from './drawing';
 import { paint } from './paint';
@@ -11,19 +11,34 @@ import { go, pictureOf } from './view';
 const send = (message: ToWindow) => penpot.ui.sendMessage(message);
 const reader = new Reader(send);
 
-function save(writes: Write[]) {
-  if (!write(writes)) {
-    send({ type: 'conflict', writes });
-    readFile();
-    return send({ type: 'written' });
+function save(id: number, writes: Write[]) {
+  const answer = resultOf(writes);
+  if (answer.result === 'changed') readFile();
+  if (answer.result === 'done') show(writes);
+  send({ type: 'written', id, ...answer });
+}
+
+/** Penpot can fail before writing anything, as with a layer that it cannot find. */
+function resultOf(writes: Write[]): Result {
+  try {
+    return write(writes);
+  } catch (error) {
+    return { result: 'failed', why: String(error) };
   }
+}
+
+/** What the file has now. It is written already, so a fault here is only of the reading. */
+function show(writes: Write[]) {
   reader.written();
   const targets = new Set(writes.map((change) => change.target));
-  if (targets.delete('file') && penpot.currentFile) {
-    send({ type: 'data', data: rawOf(penpot.currentFile) });
+  try {
+    if (targets.delete('file') && penpot.currentFile) {
+      send({ type: 'data', data: rawOf(penpot.currentFile) });
+    }
+    reader.readLayers([...targets]);
+  } catch (error) {
+    send({ type: 'unread', why: String(error) });
   }
-  reader.readLayers([...targets]);
-  send({ type: 'written' });
 }
 
 let watched: { id: string; listener: symbol } | undefined;
@@ -45,8 +60,12 @@ function select() {
 }
 
 function readFile() {
-  reader.readFile();
-  select();
+  try {
+    reader.readFile();
+    select();
+  } catch (error) {
+    send({ type: 'unread', why: String(error) });
+  }
 }
 
 async function sendPicture(id: string) {
@@ -78,11 +97,17 @@ let themes = activeThemes();
 
 /** What Penpot does not tell: another person or program wrote in the file, or there is another theme. */
 function lookAround() {
-  if (revision.isNew()) readFile();
-  const now = activeThemes();
-  if (now !== themes) send({ type: 'tokens', tokens: tokensOf() });
-  themes = now;
-  setTimeout(lookAround, 1500);
+  try {
+    if (revision.isNew()) readFile();
+    const now = activeThemes();
+    if (now !== themes) send({ type: 'tokens', tokens: tokensOf() });
+    themes = now;
+  } catch (error) {
+    send({ type: 'unread', why: String(error) });
+  } finally {
+    // It never stops looking, also after a fault.
+    setTimeout(lookAround, 1500);
+  }
 }
 setTimeout(lookAround, 1500);
 
@@ -93,7 +118,9 @@ penpot.ui.onMessage<ToPlugin>((message) => {
     case 'back':
       return reader.readVisited();
     case 'write':
-      return save(message.writes);
+      return save(message.id, message.writes);
+    case 'retry':
+      return readFile();
     case 'paint':
       return paint(message.texts);
     case 'go':

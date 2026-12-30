@@ -17,7 +17,11 @@ export function FileView() {
     const says = mainForm(file.strings[textKey][sourceOf(file)]);
     return (
       <Inside name={says || textKey} value={page.name} onBack={() => setRoute([id])}>
-        <TextPage textKey={textKey} onRename={(key) => setRoute([id, key])} />
+        <TextPage
+          textKey={textKey}
+          onRename={(key) => setRoute([id, key])}
+          onRemove={() => setRoute([id])}
+        />
       </Inside>
     );
   }

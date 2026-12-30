@@ -6,9 +6,25 @@ import { Origins } from './origins';
 import { childrenOf } from './shapes';
 import { tokensOf } from './tokens';
 
+/** Lets something else run, if it is time for it. */
+export type Rest = () => Promise<void> | undefined;
+
 const workFor = 8;
 const restFor = 8;
-const rest = () => new Promise<void>((resolve) => setTimeout(resolve, restFor));
+
+/** For the window of Penpot, that a person uses meanwhile. */
+export function restsForThePerson(): Rest {
+  let since = Date.now();
+  return () => {
+    if (Date.now() - since <= workFor) return;
+    return new Promise((resolve) =>
+      setTimeout(() => {
+        since = Date.now();
+        resolve();
+      }, restFor),
+    );
+  };
+}
 
 export function readHeader(): RawHeader | undefined {
   const file = penpot.currentFile;
@@ -28,17 +44,14 @@ export function readHeader(): RawHeader | undefined {
   };
 }
 
-/** Reads a page little by little, so that Penpot can be used meanwhile. */
-export async function readPage(page: Page): Promise<RawPage> {
+/** Reads a page, little by little if it has a `rest`. Nobody waits for a window in penpot-cli. */
+export async function readPage(page: Page, rest?: Rest): Promise<RawPage> {
   const read: RawPage = { id: page.id, layers: [], origins: [], boards: [] };
   const origins = new Origins();
-  let since = Date.now();
 
   const visit = async (shape: Shape, place: Place): Promise<void> => {
-    if (Date.now() - since > workFor) {
-      await rest();
-      since = Date.now();
-    }
+    const resting = rest?.();
+    if (resting) await resting;
     const layer = readLayer(shape, place, origins);
     read.layers.push(layer);
     const inside: Place = {

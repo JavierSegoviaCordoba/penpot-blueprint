@@ -9,15 +9,17 @@ export const tell = (message: ToPlugin) => parent.postMessage(message, '*');
 /** Asks for changes. What comes back is what the file has. */
 export const save = (writes: Write[]) => {
   if (!writes.length) return;
-  turns.saved();
-  tell({ type: 'write', writes });
+  tell({ type: 'write', id: turns.save(), writes });
 };
-/** Runs it when everything that was asked is in the file, and seen. */
-export const whenSaved = (action: () => void) => turns.whenSaved(action);
+/** Runs it when everything that was asked has its answer, and says if all of it is in the file. */
+export const whenSaved = (action: (isSaved: boolean) => void) => turns.whenSaved(action);
 export const goTo = (id: string) => tell({ type: 'go', id });
 
 export const listen = (react: (message: ToWindow) => void) => {
-  const onMessage = ({ data }: MessageEvent<ToWindow>) => react(data);
+  // Only what comes from Penpot, whose window has this one inside.
+  const onMessage = ({ data, source }: MessageEvent<ToWindow>) => {
+    if (source === parent) react(data);
+  };
   addEventListener('message', onMessage);
   return () => removeEventListener('message', onMessage);
 };
@@ -45,14 +47,20 @@ export function usePenpot() {
   useLayoutEffect(() => {
     if (state.header) document.documentElement.dataset.theme = state.theme;
   }, [state.header, state.theme]);
-  const raw = useMemo(() => assemble(state), [state.header, state.pages, state.loose]);
+  const raw = useMemo(
+    () => assemble(state),
+    [state.header, state.pages, state.loose, state.unread],
+  );
   return {
     raw,
     selected: state.selected,
     theme: state.theme,
-    conflict: state.conflict,
+    notSaved: state.notSaved,
+    unread: Object.values(state.unread),
     /** How many pages are still to be read. */
-    toRead: state.header ? state.header.pages.filter((id) => !state.pages[id]).length : 0,
+    toRead: state.header
+      ? state.header.pages.filter((id) => !state.pages[id] && !state.unread[id]).length
+      : 0,
     dismiss: () => dispatch({ type: 'dismiss' }),
   };
 }

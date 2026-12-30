@@ -1,11 +1,12 @@
 import { ChevronRight } from 'lucide-react';
 import { sourceOf, usesOf } from '../../model/file';
 import { isComplete, mainForm } from '../../model/plurals';
+import { unsaidKeys } from '../../model/writes';
 import { repeatedKeys } from '../../model/problems/strings';
 import { useKept, useOpened } from '../context';
 import { includes, Search } from '../controls/Search';
 
-const filters = { all: 'All', missing: 'Not translated', repeated: 'Repeated' };
+const filters = { all: 'All', missing: 'Not translated', repeated: 'Repeated', unsaid: 'Not used' };
 type Filter = keyof typeof filters;
 
 export function TextsPage({ onOpen }: { onOpen: (key: string) => void }) {
@@ -21,6 +22,7 @@ export function TextsPage({ onOpen }: { onOpen: (key: string) => void }) {
     all,
     missing: all.filter((key) => missingIn(key).length > 0),
     repeated: repeatedKeys(file).flat().sort(),
+    unsaid: unsaidKeys(file).sort(),
   };
   const says = (key: string) => languages.map((language) => mainForm(strings[key][language]));
   const shown = lists[filter].filter((key) => includes(`${key} ${says(key).join(' ')}`, search));

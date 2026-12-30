@@ -147,6 +147,8 @@ export const seenOf = (file: File, layer: Layer): Seen => file.seen.get(layer.id
 export const isMain = (layer: Layer) => layer.root && !layer.origins.length;
 export const usesOf = (file: File, key: string): Layer[] => file.uses.get(key) ?? [];
 export const boardOf = (file: File, layer: Layer) => file.boards.find((b) => b.id === layer.screen);
+/** What some page says is not known, so nothing can be said of the whole file. */
+export const isWhole = (file: File) => file.raw.unread === 0;
 export const sourceOf = (file: File) => file.languages[0];
 
 /** What a string says, here or in a library. */

@@ -37,7 +37,8 @@ const drawing: Drawing = {
 };
 
 const asked: ToPlugin[] = [];
-const come = (data: ToWindow) => act(() => dispatchEvent(new MessageEvent('message', { data })));
+const come = (data: ToWindow) =>
+  act(() => dispatchEvent(new MessageEvent('message', { data, source: parent })));
 const drawn = () => document.querySelector('.canvas')!.shadowRoot!.querySelector('.board')!;
 const view = (...selected: string[]) => (
   <OpenedContext value={{ file: read, problems: [], selected, theme: 'light' }}>

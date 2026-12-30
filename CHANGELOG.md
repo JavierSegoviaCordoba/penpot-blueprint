@@ -22,6 +22,9 @@
 - what happens with a text that is too long, which every text has to say: more lines, an ellipsis, smaller
   letters or only its icon. What its box does in the design is filled at once in all the texts that lack it,
   and an amount of money with an ellipsis is something to fix
+- what could not be saved is said, and what was written in the field stays there to try it again
+- a page that cannot be read is said, with its reason, and the others are read
+- the strings that no layer says, in a list, with a button that takes one away
 - a list of what is left to fix, for the selected layer and for the whole file, without what is hidden in a
   copy
 - one button that fixes all that has only one right answer: a key that is gone, a click with the old

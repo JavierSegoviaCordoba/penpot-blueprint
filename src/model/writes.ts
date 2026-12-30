@@ -9,7 +9,7 @@ import {
   type Translations,
   type Words,
 } from '../format';
-import { type File, type Layer, seenOf, sourceOf } from './file';
+import { type File, isWhole, type Layer, seenOf, sourceOf } from './file';
 import { suggestKey } from './keys';
 import { templateOf } from './pieces';
 import { isPlural, mainForm, toPlural } from './plurals';
@@ -67,7 +67,10 @@ export function setPieces(file: File, layer: Layer, text: FixedText, pieces: Pie
     (other) => other.id !== layer.id && other.words === layer.words,
   );
   const proposed =
-    !others.length && text.key && text.key === suggestKey(file, layer, before, text.key);
+    isWhole(file) &&
+    !others.length &&
+    text.key &&
+    text.key === suggestKey(file, layer, before, text.key);
   const key = proposed ? suggestKey(file, layer, now, text.key) : text.key;
   const { pieces: _, ...rest } = text;
   const next: FixedText = { ...rest, key, ...(pieces.length > 0 && { pieces }) };
@@ -91,8 +94,8 @@ function layersThatSay(file: File, key: string): Layer[] {
 }
 
 /**
- * A layer says a string. A new one starts with the words of the layer, or takes the translations of the
- * old one when nobody else says it.
+ * A layer says a string. A new one starts with the words of the layer, or is the old one with another
+ * name when nobody else says it. An old one that is not said any more stays: a person takes it away.
  */
 export function chooseKey(file: File, layer: Layer, text: FixedText, template: string): Write[] {
   const before = seenOf(file, layer).data.text;
@@ -106,7 +109,7 @@ export function chooseKey(file: File, layer: Layer, text: FixedText, template: s
     if (!mainForm(words[sourceOf(file)]) || !alone) words[sourceOf(file)] = template;
     writes.push(setString(file, text.key, words));
   }
-  if (alone) writes.push(setString(file, old, undefined));
+  if (text.key && !exists && alone && isWhole(file)) writes.push(setString(file, old, undefined));
   return writes;
 }
 
@@ -120,8 +123,23 @@ export function isSaidByOthers(file: File, key: string, layer: Layer): boolean {
   return false;
 }
 
+/** The strings that no layer says. While some page is not read, nobody knows it. */
+export function unsaidKeys(file: File): string[] {
+  if (!isWhole(file)) return [];
+  const said = new Set<string>();
+  for (const { data } of file.seen.values())
+    if (data.text?.kind === 'fixed') said.add(data.text.key);
+  return Object.keys(file.strings).filter((key) => !said.has(key));
+}
+
+/** What changes a key everywhere has to know all the layers that say it. */
+function askWhole(file: File) {
+  if (!isWhole(file)) throw new Error('Some pages are not read yet, and they can say that key');
+}
+
 /** Several strings become one, with all of their translations. The layers that said the others say it. */
 export function mergeKeys(file: File, keep: string, drop: string[]): Write[] {
+  askWhole(file);
   const words: Translations = {};
   for (const key of [...drop, keep]) {
     for (const [language, said] of Object.entries(file.strings[key] ?? {})) {
@@ -136,6 +154,7 @@ export function mergeKeys(file: File, keep: string, drop: string[]): Write[] {
 }
 
 export function renameKey(file: File, from: string, to: string): Write[] {
+  askWhole(file);
   return [
     setString(file, to, file.strings[from]),
     setString(file, from, undefined),

@@ -2,7 +2,7 @@ import type { ToWindow } from '../bridge/messages';
 import { revision } from './data';
 import { placeOf, readLayer } from './layer';
 import { Origins } from './origins';
-import { readHeader, readPage } from './scan';
+import { readHeader, readPage, restsForThePerson } from './scan';
 import { findShape } from './shapes';
 
 /** Keeps the window with what the file has, page by page, the one in sight first. */
@@ -53,15 +53,24 @@ export class Reader {
     try {
       for (let id = this.next(); id; id = this.next()) {
         this.pending.delete(id);
-        const page = penpot.currentFile?.pages.find((one) => one.id === id);
-        if (!page) continue;
-        this.isOld = false;
-        const read = await readPage(page);
-        if (this.isOld) this.pending.add(id);
-        else this.send({ type: 'page', page: read });
+        await this.read(id);
       }
     } finally {
       this.reading = false;
+    }
+  }
+
+  /** A page that cannot be read is told, and the others are read. */
+  private async read(id: string) {
+    try {
+      const page = penpot.currentFile?.pages.find((one) => one.id === id);
+      if (!page) return;
+      this.isOld = false;
+      const read = await readPage(page, restsForThePerson());
+      if (this.isOld) this.pending.add(id);
+      else this.send({ type: 'page', page: read });
+    } catch (error) {
+      this.send({ type: 'unread', page: id, why: String(error) });
     }
   }
 

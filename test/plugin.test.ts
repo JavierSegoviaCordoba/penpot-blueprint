@@ -37,25 +37,39 @@ beforeEach(() => {
 
 describe('writing in the file', () => {
   it('writes when everything is as the window saw it', () => {
-    expect(write([change({}), change({ target: 'file', key: 'languages' })])).toBe(true);
+    expect(write([change({}), change({ target: 'file', key: 'languages' })])).toEqual({
+      result: 'done',
+    });
     expect(rawOf(layer as never)).toEqual({ click: 'mine' });
     expect(rawOf(file as never).languages).toBe('mine');
   });
 
   it('writes nothing when somebody changed one of the things first', () => {
     layer.data.set('click', 'of another person');
-    expect(write([change({ target: 'file', key: 'languages' }), change({})])).toBe(false);
+    expect(write([change({ target: 'file', key: 'languages' }), change({})])).toEqual({
+      result: 'changed',
+    });
     expect(rawOf(layer as never)).toEqual({ click: 'of another person' });
     expect(rawOf(file as never)).toEqual({});
   });
 
   it('writes nothing when the layer is gone', () => {
-    expect(write([change({ target: 'gone' })])).toBe(false);
+    expect(write([change({ target: 'gone' })])).toEqual({ result: 'changed' });
+  });
+
+  it('puts back what it wrote when Penpot fails in the middle', () => {
+    layer.data.set('click', 'old');
+    vi.spyOn(file, 'setSharedPluginData').mockImplementationOnce(() => {
+      throw new Error('no room');
+    });
+    const writes = [change({ was: 'old' }), change({ target: 'file', key: 'languages' })];
+    expect(write(writes)).toMatchObject({ result: 'failed', why: 'Error: no room' });
+    expect(rawOf(layer as never)).toEqual({ click: 'old' });
   });
 
   it('forgets what is taken away', () => {
     layer.data.set('click', 'old');
-    expect(write([change({ value: null, was: 'old' })])).toBe(true);
+    expect(write([change({ value: null, was: 'old' })])).toEqual({ result: 'done' });
     expect(rawOf(layer as never)).toEqual({});
   });
 

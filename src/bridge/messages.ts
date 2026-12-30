@@ -89,6 +89,8 @@ export interface RawFile extends RawHeader {
   layers: RawLayer[];
   origins: RawOrigin[];
   boards: Board[];
+  /** How many of its pages are not read yet: what they say is not known. */
+  unread: number;
 }
 
 /** One key that changes. `was` is what the window saw: if it is another thing now, nothing is written. */
@@ -133,11 +135,21 @@ export interface OpenedBox {
   style: Record<string, string>;
 }
 
+/** What happened with some writes. With `changed` and `failed` nothing was written. */
+export type Result =
+  | { result: 'done' }
+  /** Somebody else changed it first. */
+  | { result: 'changed' }
+  | { result: 'failed'; why: string };
+
 export type ToPlugin =
   | { type: 'ready' }
   /** The person was in the design and comes back. */
   | { type: 'back' }
-  | { type: 'write'; writes: Write[] }
+  /** `id` is another one each time, and comes back in the answer. */
+  | { type: 'write'; id: number; writes: Write[] }
+  /** Reads again the pages that could not be read. */
+  | { type: 'retry' }
   | { type: 'paint'; texts: Paint[] }
   | { type: 'go'; id: string }
   | { type: 'picture'; id: string }
@@ -153,9 +165,10 @@ export type ToWindow =
   | { type: 'tokens'; tokens: Token[] }
   | { type: 'selected'; ids: string[] }
   | { type: 'theme'; theme: string }
-  | { type: 'conflict'; writes: Write[] }
-  /** Comes last after each `write`, also if there was a conflict. */
-  | { type: 'written' }
+  /** The answer of each `write`, after what the file has now. */
+  | ({ type: 'written'; id: number } & Result)
+  /** A page, or the whole file without `page`, could not be read. */
+  | { type: 'unread'; page?: string; why: string }
   | { type: 'picture'; id: string; bytes: number[] }
   /** `of` is the layer that was asked. Without a drawing, `why` says what Penpot said. */
   | { type: 'drawing'; of: string; drawing?: Drawing; why?: string }

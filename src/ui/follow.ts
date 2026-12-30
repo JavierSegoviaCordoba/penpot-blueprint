@@ -1,4 +1,4 @@
-import type { RawFile, RawHeader, RawLayer, RawPage, ToWindow } from '../bridge/messages';
+import type { RawFile, RawHeader, RawLayer, RawPage, Result, ToWindow } from '../bridge/messages';
 
 /** What the window knows of the file. */
 export interface Known {
@@ -7,15 +7,18 @@ export interface Known {
   pages: Record<string, RawPage>;
   /** The layers that came by themselves, before their page. */
   loose: Pick<RawPage, 'layers' | 'origins'>;
+  /** Why something could not be read, by the id of its page. Empty is the whole file. */
+  unread: Record<string, string>;
   selected: string[];
-  conflict: boolean;
+  /** The last thing that could not be saved, until the person closes it or something is saved. */
+  notSaved?: Exclude<Result, { result: 'done' }>;
   theme: string;
 }
 export const nothingYet: Known = {
   pages: {},
   loose: { layers: [], origins: [] },
+  unread: {},
   selected: [],
-  conflict: false,
   theme: 'light',
 };
 
@@ -27,13 +30,16 @@ export function follow(known: Known, message: ToWindow | { type: 'dismiss' }): K
       const { theme } = message;
       if (header?.id !== message.file.id) return { ...nothingYet, header: message.file, theme };
       const still = message.file.pages.filter((id) => pages[id]).map((id) => [id, pages[id]]);
-      return { ...known, header: message.file, pages: Object.fromEntries(still), theme };
+      const next = { header: message.file, pages: Object.fromEntries(still), unread: {}, theme };
+      return { ...known, ...next };
     }
     case 'page': {
       const { page } = message;
       const read = new Set(page.layers.map((layer) => layer.id));
       const layers = loose.layers.filter((layer) => !read.has(layer.id));
-      return { ...known, pages: { ...pages, [page.id]: page }, loose: { ...loose, layers } };
+      const { [page.id]: _, ...unread } = known.unread;
+      const next = { pages: { ...pages, [page.id]: page }, loose: { ...loose, layers } };
+      return { ...known, ...next, unread };
     }
     case 'layers':
       return withLayers(known, message);
@@ -45,10 +51,12 @@ export function follow(known: Known, message: ToWindow | { type: 'dismiss' }): K
       return { ...known, selected: message.ids };
     case 'theme':
       return { ...known, theme: message.theme };
-    case 'conflict':
-      return { ...known, conflict: true };
+    case 'unread':
+      return { ...known, unread: { ...known.unread, [message.page ?? '']: message.why } };
+    case 'written':
+      return { ...known, notSaved: message.result === 'done' ? undefined : message };
     case 'dismiss':
-      return { ...known, conflict: false };
+      return { ...known, notSaved: undefined };
     default:
       return known;
   }
@@ -81,7 +89,7 @@ function withLayers(known: Known, { layers, origins }: Known['loose']): Known {
 const isSame = (a: RawLayer, b: RawLayer) => JSON.stringify(a) === JSON.stringify(b);
 
 /** The file with everything that has been read of it. */
-export function assemble({ header, pages, loose }: Known): RawFile | undefined {
+export function assemble({ header, pages, loose, unread }: Known): RawFile | undefined {
   if (!header) return;
   const read = header.pages.flatMap((id) => pages[id] ?? []);
   return {
@@ -89,5 +97,6 @@ export function assemble({ header, pages, loose }: Known): RawFile | undefined {
     layers: [...read.flatMap((page) => page.layers), ...loose.layers],
     origins: [...loose.origins, ...read.flatMap((page) => page.origins)],
     boards: read.flatMap((page) => page.boards).sort((a, b) => a.name.localeCompare(b.name)),
+    unread: header.pages.filter((id) => !pages[id] || unread[id]).length,
   };
 }

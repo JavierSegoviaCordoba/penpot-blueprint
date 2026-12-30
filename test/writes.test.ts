@@ -8,6 +8,7 @@ import {
   setPart,
   setPieces,
   setPlural,
+  unsaidKeys,
 } from '../src/model/writes';
 import { after, file, layer } from './files';
 
@@ -51,6 +52,37 @@ describe('choosing a key', () => {
     const text = { kind: 'fixed' as const, key: 'new' };
     const next = after(read, chooseKey(read, read.layers.get('a')!, text, 'Pay now'));
     expect(next.strings).toEqual({ old: pay, new: { en: 'Pay now' } });
+  });
+
+  it('leaves the old one, with its translations, when the new one was there', () => {
+    const read = file({
+      layers: [layer({ id: 'a', words: 'Pay now', says: fixed('old') })],
+      strings: { old: pay, new: { en: 'Pay' } },
+    });
+    const text = { kind: 'fixed' as const, key: 'new' };
+    const next = after(read, chooseKey(read, read.layers.get('a')!, text, 'Pay now'));
+    expect(next.strings).toEqual(read.strings);
+    expect(unsaidKeys(next)).toEqual(['old']);
+  });
+});
+
+describe('while some page is not read', () => {
+  const read = file({
+    layers: [layer({ id: 'a', words: 'Pay now', says: fixed('old') })],
+    strings: { old: pay, unsaid: pay },
+    unread: 1,
+  });
+
+  it('the old key stays, because a layer of that page can say it', () => {
+    const text = { kind: 'fixed' as const, key: 'new' };
+    const next = after(read, chooseKey(read, read.layers.get('a')!, text, 'Pay now'));
+    expect(next.strings).toMatchObject({ old: pay, new: { en: 'Pay now' } });
+  });
+
+  it('nothing is changed everywhere, and no key is said to be unused', () => {
+    expect(() => renameKey(read, 'old', 'new')).toThrow('not read');
+    expect(() => mergeKeys(read, 'old', ['unsaid'])).toThrow('not read');
+    expect(unsaidKeys(read)).toEqual([]);
   });
 });
 

@@ -1,5 +1,5 @@
 import type { PluginData } from '@penpot/plugin-types';
-import type { Raw, Write } from '../bridge/messages';
+import type { Raw, Result, Write } from '../bridge/messages';
 import { fileKeys, namespace } from '../format/keys';
 import { findShape } from './shapes';
 
@@ -20,23 +20,31 @@ const holderOf = (target: string): PluginData | null | undefined =>
  * Writes all of it, or nothing when something is not what the window saw. It can be another person, or
  * another program that has the same file.
  */
-export function write(writes: Write[]): boolean {
+export function write(writes: Write[]): Result {
   const pairs = writes.map((change) => ({ change, holder: holderOf(change.target) }));
   const fresh = pairs.every(
     ({ change, holder }) =>
       holder && (holder.getSharedPluginData(namespace, change.key) || null) === change.was,
   );
-  if (!fresh) return false;
+  if (!fresh) return { result: 'changed' };
+  const put = ({ change, holder }: (typeof pairs)[number], value: string | null) =>
+    holder!.setSharedPluginData(namespace, change.key, value ?? '');
+  const done: typeof pairs = [];
   const block = penpot.history.undoBlockBegin();
   try {
-    for (const { change, holder } of pairs) {
-      holder!.setSharedPluginData(namespace, change.key, change.value ?? '');
+    for (const pair of pairs) {
+      put(pair, pair.change.value);
+      done.push(pair);
     }
     revision.change();
+  } catch (error) {
+    // All of it or nothing.
+    for (const pair of done.reverse()) put(pair, pair.change.was);
+    return { result: 'failed', why: String(error) };
   } finally {
     penpot.history.undoBlockFinish(block);
   }
-  return true;
+  return { result: 'done' };
 }
 
 const fileValue = (key: string) => penpot.currentFile?.getSharedPluginData(namespace, key) ?? '';

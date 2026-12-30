@@ -8,11 +8,12 @@ import { FileView } from './file/FileView';
 import { LayerView } from './layer/LayerView';
 import { PreviewView } from './preview/PreviewView';
 import { ProgramNotice } from './ProgramNotice';
+import { UnreadNotice } from './UnreadNotice';
 import { usePaint } from './usePaint';
 
 /** The layer that is selected and the whole file are to say things; the preview is only to look. */
 export function App() {
-  const { raw, selected, theme, toRead, conflict, dismiss } = usePenpot();
+  const { raw, selected, theme, toRead, notSaved, unread, dismiss } = usePenpot();
   const [tab, setTab] = useState<Tab>('layer');
   const file = useMemo(() => raw && readFile(raw), [raw]);
   const problems = useMemo(() => (file ? problemsOf(file) : []), [file]);
@@ -48,14 +49,19 @@ export function App() {
           </button>
         </nav>
         <ProgramNotice />
-        {conflict && (
+        {notSaved && (
           <div className="notice" role="status">
-            <span>Somebody else changed it first. This is what the file says now.</span>
+            <span>
+              {notSaved.result === 'changed'
+                ? 'Somebody else changed it first. This is what the file says now.'
+                : `It is not saved: ${notSaved.why}`}
+            </span>
             <button className="icon" aria-label="Close" onClick={dismiss}>
               <X />
             </button>
           </div>
         )}
+        {unread.length > 0 && <UnreadNotice why={unread} />}
         <main key={tab}>
           {tab === 'layer' && <LayerView key={selected[0]} />}
           {tab === 'file' && <FileView />}

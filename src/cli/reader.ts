@@ -12,5 +12,6 @@ export async function read(): Promise<RawFile> {
     layers: pages.flatMap((page) => page.layers),
     origins: pages.flatMap((page) => page.origins),
     boards: pages.flatMap((page) => page.boards).sort((a, b) => a.name.localeCompare(b.name)),
+    unread: 0,
   };
 }

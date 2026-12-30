@@ -37,6 +37,7 @@ interface FileSample {
   languages?: string[];
   strings?: Record<string, Translations>;
   libraries?: RawFile['libraries'];
+  unread?: number;
 }
 
 export function rawFile(sample: FileSample = {}): RawFile {
@@ -60,6 +61,7 @@ export function rawFile(sample: FileSample = {}): RawFile {
     libraries: sample.libraries ?? [],
     tokens: [],
     pages: ['page'],
+    unread: sample.unread ?? 0,
   };
 }
 
