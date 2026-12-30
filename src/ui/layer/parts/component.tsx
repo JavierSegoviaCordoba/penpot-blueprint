@@ -110,24 +110,13 @@ export const calendar: PartView = {
   ),
 };
 
-/** The name of a layer as words, as `Previous day` for `previous-day`. */
-const wordsOf = (name: string) => {
-  const words = name
-    .split('/')
-    .at(-1)!
-    .replaceAll(/[-_\s]+/g, ' ')
-    .trim()
-    .toLowerCase();
-  return words.charAt(0).toUpperCase() + words.slice(1);
-};
-
 export const accessibleName: PartView = {
   part: 'accessibleName',
   name: 'Name for screen readers',
   icon: <Accessibility />,
   fits: (layer) => !isText(layer) && !isScreen(layer),
   group: 'is',
-  start: (layer) => wordsOf(layer.name) || 'Button',
+  asks: true,
   summary: ({ accessibleName }) => accessibleName ?? '',
   Panel: ({ data, set }) => (
     <>
@@ -152,7 +141,7 @@ export const custom: PartView = {
   icon: <PencilRuler />,
   fits: (layer) => layer.picture || isBoard(layer),
   group: 'is',
-  start: (layer) => ({ name: layer.name }),
+  asks: true,
   summary: ({ custom }) => custom?.name ?? '',
   Panel: ({ data, set }) => (
     <>
@@ -163,7 +152,7 @@ export const custom: PartView = {
         <Field
           label="Name of what is made by hand"
           value={data.custom?.name ?? ''}
-          onSave={(name) => set('custom', { name })}
+          onSave={(name) => name.trim() && set('custom', { name: name.trim() })}
         />
       </Row>
     </>

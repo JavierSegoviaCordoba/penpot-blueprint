@@ -38,6 +38,20 @@ interface FileSample {
   strings?: Record<string, Translations>;
   libraries?: RawFile['libraries'];
   unread?: number;
+  /** The boards that nobody has said if they are a screen. The others are pages. */
+  undecided?: string[];
+}
+
+const boards = [
+  { id: 'home', name: 'Home', page: 'App', width: 360 },
+  { id: 'pay', name: 'Payment', page: 'App', width: 360 },
+];
+
+function asScreen(one: RawLayer): RawLayer {
+  const board = boards.find(({ id }) => id === one.id);
+  if (!board || one.data.screen) return one;
+  const screen = encodePart(one.id, { name: board.name, size: 'narrow', opens: 'page' });
+  return { ...one, data: { ...one.data, screen } };
 }
 
 export function rawFile(sample: FileSample = {}): RawFile {
@@ -52,12 +66,11 @@ export function rawFile(sample: FileSample = {}): RawFile {
       languages: JSON.stringify(sample.languages ?? ['en', 'es']),
       ...Object.fromEntries(strings),
     },
-    layers: sample.layers ?? [],
+    layers: (sample.layers ?? []).map((one) =>
+      sample.undecided?.includes(one.id) ? one : asScreen(one),
+    ),
     origins: sample.origins ?? [],
-    boards: [
-      { id: 'home', name: 'Home', page: 'App', width: 360 },
-      { id: 'pay', name: 'Payment', page: 'App', width: 360 },
-    ],
+    boards,
     libraries: sample.libraries ?? [],
     tokens: [],
     pages: ['page'],

@@ -16,7 +16,7 @@ export function FixPage() {
         <div className="fix-all">
           <p>
             <b>{sure.length === 1 ? '1 has' : `${sure.length} have`} one right answer</b>
-            <small>Nothing is lost. The rest is for you to decide.</small>
+            <small>What the design already says. The rest is for you to decide.</small>
           </p>
           <button className="small-button" onClick={() => save(autoFixesOf(problems))}>
             <WandSparkles />

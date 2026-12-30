@@ -16,6 +16,10 @@ const sizes = [
   { value: 'wide', label: 'Wide' },
   { value: 'both', label: 'Both' },
 ] as const;
+const kinds = [
+  { value: 'screen', label: 'It is a screen' },
+  { value: 'not', label: 'It is not' },
+] as const;
 const opens: Record<ScreenData['opens'], string> = {
   page: 'As a page',
   dialog: 'As a dialog',
@@ -25,10 +29,22 @@ const opens: Record<ScreenData['opens'], string> = {
   menu: 'As a menu, next to its button',
 };
 
-/** A board is a screen until somebody says that it is not. */
+/** What a board is has to be said: nothing is made of one that nobody has decided. */
 function ScreenPanel(props: PanelProps) {
   const { layer, data, set } = props;
   const { file } = useOpened();
+  if (data.screen === undefined) {
+    return (
+      <>
+        <p className="help">Icons, notes and drafts are not screens: nothing is made of them.</p>
+        <Segments
+          value={undefined}
+          options={[...kinds]}
+          onChange={(kind) => set('screen', kind === 'screen' ? screenOf(file, layer) : null)}
+        />
+      </>
+    );
+  }
   const isNot = data.screen === null;
   return (
     <>
@@ -120,6 +136,7 @@ export const screen: PartView = {
   startsOpen: true,
   Panel: ScreenPanel,
   summary: (data, layer, file) => {
+    if (data.screen === undefined) return 'Is it a screen?';
     if (data.screen === null) return 'Not a screen';
     const { name, state, size } = screenOf(file, layer);
     return [name, state, sizes.find((one) => one.value === size)?.label]

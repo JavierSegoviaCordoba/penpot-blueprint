@@ -74,14 +74,15 @@ describe('what is left to fix', () => {
 
   it('is not a click that the prototype decides, and what it says is proposed', () => {
     const undecided = { kind: 'undecided' as const, as: 'tab' as const };
+    const component = 'Tab';
     const toPay = { to: 'board' as const, id: 'pay', name: 'Payment' };
     const url = 'https://example.com/terms';
     const read = file({
       layers: [
-        layer({ id: 'goes', link: toPay, says: { click: undecided } }),
-        layer({ id: 'back', link: { to: 'back' }, says: { click: undecided } }),
-        layer({ id: 'gone', link: { ...toPay, id: 'x' }, says: { click: undecided } }),
-        layer({ id: 'web', link: { to: 'web', url }, says: { click: undecided } }),
+        layer({ id: 'goes', component, link: toPay, says: { click: undecided } }),
+        layer({ id: 'back', component, link: { to: 'back' }, says: { click: undecided } }),
+        layer({ id: 'gone', component, link: { ...toPay, id: 'x' }, says: { click: undecided } }),
+        layer({ id: 'web', component, link: { to: 'web', url }, says: { click: undecided } }),
         layer({ id: 'half', link: toPay, says: { click: { kind: 'screen', id: '', name: '' } } }),
       ],
     });
@@ -169,6 +170,7 @@ describe('what is left to fix', () => {
         layer({ id: 'a', says: { click } }),
         layer({
           id: 'b',
+          component: 'Checkbox',
           says: { click: { kind: 'undecided' as const, as: 'checkbox' as const } },
         }),
       ],
@@ -197,7 +199,10 @@ describe('what is left to fix', () => {
   it('is a screen that was not drawn, until the click goes to its board', () => {
     const click = { kind: 'missing' as const, name: 'Payment', as: 'tab' as const };
     const read = file({
-      layers: [layer({ id: 'a', says: { click } }), layer({ id: 'pay', name: 'Payment' })],
+      layers: [
+        layer({ id: 'a', component: 'Tab', says: { click } }),
+        layer({ id: 'pay', name: 'Payment' }),
+      ],
     });
     const [problem] = problemsOf(read);
     expect(problem.proposals?.map((fix) => fix.label)).toEqual(['Go to Payment']);

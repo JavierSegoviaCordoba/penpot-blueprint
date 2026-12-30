@@ -1,7 +1,8 @@
 import type { Room } from '../../format';
+import { isAmount } from '../amounts';
 import type { File, Layer } from '../file';
 import { setPart } from '../writes';
-import { aboutLayer, dataOf, type Found, isAsked, type Rule, whereIs } from './problem';
+import { aboutLayer, dataOf, type Fix, type Found, isAsked, type Rule } from './problem';
 
 /** Nobody chose what happens when a text is longer: in another language, or with a larger font. */
 export const textsWithoutRoom: Rule = {
@@ -14,9 +15,12 @@ export const textsWithoutRoom: Rule = {
     return texts
       .filter((layer) => !layer.origins.length && !dataOf(file, layer).room && !drawn(layer))
       .map((layer) => {
-        const room = roomOf(layer, amounts.has(layer.id));
-        const autoFix = room && { label: said(room), writes: setPart(layer, 'room', room) };
-        return { ...aboutLayer(file, layer), ...(autoFix && { autoFix }) };
+        const about = aboutLayer(file, layer);
+        // Its box would cut it, or nobody would see that it takes another line.
+        if (amounts.has(layer.id))
+          return { ...about, proposals: [saying(layer, amountRoom(layer))] };
+        const room = roomOf(layer);
+        return room ? { ...about, autoFix: saying(layer, room) } : about;
       });
   },
 };
@@ -47,22 +51,21 @@ const cuts = (room: Room) =>
 function cutAmount(file: File, layer: Layer): Found {
   const about = aboutLayer(file, layer);
   if (layer.origins.length) {
-    const of = layer.component && `, a copy of ${layer.component}`;
-    return { ...about, detail: `${whereIs(file, layer)}${of}: say it in the component` };
+    const of = layer.component && `a copy of ${layer.component}: `;
+    return { ...about, detail: `${of}say it in the component` };
   }
-  const room = amountRoom(layer);
-  const proposal = { label: said(room), writes: setPart(layer, 'room', room) };
-  return { ...about, proposals: [proposal] };
+  return { ...about, proposals: [saying(layer, amountRoom(layer))] };
 }
+
+export const saying = (layer: Layer, room: Room): Fix => ({
+  label: said(room),
+  writes: setPart(layer, 'room', room),
+});
 
 const textsOf = (file: File) =>
   [...file.layers.values()].filter(
     (layer) => layer.kind === 'text' && !layer.aside && layer.words.trim(),
   );
-
-/** Only an amount of money, as `1,234.50 €`, and not a phrase with one. */
-const isAmount = (words: string) =>
-  words.match(/\p{Sc}/gu)?.length === 1 && /\d/.test(words) && !/\p{L}/u.test(words);
 
 /** The texts that are an amount, also only in some copy of the file. */
 const saidAsAmounts = (texts: Layer[]) =>
@@ -85,9 +88,7 @@ function notNeeded(file: File): (layer: Layer) => boolean {
 }
 
 /** What the box of the text in the design already says. */
-function roomOf(layer: Layer, amount: boolean): Room | undefined {
-  if (amount) return amountRoom(layer);
-  const { box } = layer;
+function roomOf({ box }: Layer): Room | undefined {
   if (!box) return;
   if (box.grows === 'height') return { tooLong: 'wrap' };
   if (!box.lines) return;

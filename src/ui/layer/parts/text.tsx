@@ -25,7 +25,7 @@ function TextPanel({ layer, data, set }: PanelProps) {
   const { file } = useOpened();
   const { text } = data;
   const choose = (kind: TextData['kind']) => {
-    if (kind === 'data') return set('text', { kind, name: layer.name });
+    if (kind === 'data') return set('text', { kind, name: '' });
     // Its key is proposed at once: the one of the same text, or a new one.
     const [same] = keysThatSay(file, layer.words);
     const key = same ?? suggestKey(file, layer, layer.words);

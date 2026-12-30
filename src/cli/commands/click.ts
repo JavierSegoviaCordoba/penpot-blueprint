@@ -53,7 +53,9 @@ function clickOf(c: BlueprintContext, file: File): Click {
 
 /** A screen of this file, or of another one, by its name or its id. */
 function screenOf(c: BlueprintContext, file: File, screen: string): ScreenOf {
-  const found = file.boards.filter(({ id, name }) => id === screen || name === screen);
+  const found = [...file.boards, ...file.undecided].filter(
+    ({ id, name }) => id === screen || name === screen,
+  );
   if (found.length === 1) return { id: found[0].id, name: found[0].name };
   if (!found.length) {
     const far = [...file.elsewhere].filter(([id, one]) => id === screen || one.name === screen);

@@ -3,8 +3,26 @@ import type { LayerData, Part } from '../format';
 import { type File, isMain, type Layer } from './file';
 import { resetPart, setPart } from './writes';
 
-/** What is said of the whole component: a copy knows only its own variant, so all of them say it. */
-const ofAll: Part[] = ['variants'];
+/**
+ * What is said of the whole component: a copy knows only its own variant, so all of them say it. A click
+ * is not here, as a variant that can't be used has none.
+ */
+export const ofAll: Part[] = [
+  'variants',
+  'field',
+  'keyboard',
+  'effects',
+  'scroll',
+  'native',
+  'responsive',
+  'calendar',
+  'custom',
+  'navigation',
+  'shared',
+  'notice',
+  'systemBar',
+  'accessibleName',
+];
 
 /** All the variants of a component, or only itself if it has none. */
 export const togetherWith = (file: File, layer: Layer): Layer[] =>

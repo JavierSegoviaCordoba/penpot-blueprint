@@ -1,8 +1,8 @@
-import { type File, type Layer, seenOf } from '../file';
+import { destinationOf, type File, type Layer, seenOf } from '../file';
 import { type Click, isChoice, type ScreenOf } from '../../format';
 import { screenOf } from '../screens';
 import { setPart } from '../writes';
-import { aboutLayer, dataOf, eachLayer, type Fix, isAsked, type Rule, whereIs } from './problem';
+import { aboutLayer, dataOf, eachLayer, type Fix, isAsked, type Rule } from './problem';
 
 /** The screen that a click goes to, or the one that it comes back to from outside. */
 function screenIn(click: Click | null | undefined): ScreenOf | undefined {
@@ -21,12 +21,11 @@ function withName(click: Click, name: string): Click {
 const screenNameOf = (file: File, click: ScreenOf) =>
   click.file && click.file !== file.raw.id
     ? file.elsewhere.get(click.id)?.name
-    : file.boards.find((board) => board.id === click.id)?.name;
+    : destinationOf(file, click.id)?.name;
 
-/** The prototype says already where it goes: back, or to a board that is a screen. */
+/** The prototype says already where it goes: back, or to a board that can be a screen. */
 const goesByPrototype = (file: File, { link }: Layer) =>
-  link?.to === 'back' ||
-  (link?.to === 'board' && file.boards.some((board) => board.id === link.id));
+  link?.to === 'back' || (link?.to === 'board' && !!destinationOf(file, link.id));
 
 /** What the prototype says, as a click. */
 function clicksOfPrototype(file: File, layer: Layer, { as }: Click): Fix[] {
@@ -63,7 +62,7 @@ export const clicksToNowhere = eachLayer(
   (file, layer) => {
     const screen = screenIn(dataOf(file, layer).click);
     if (!screen?.id || screenNameOf(file, screen) !== undefined) return;
-    return { detail: `${whereIs(file, layer)}: ${screen.name}` };
+    return { detail: screen.name };
   },
 );
 
@@ -82,7 +81,7 @@ export const clicksWithOldName: Rule = {
       if (name === undefined || name === screen.name) return [];
       return {
         ...aboutLayer(file, layer),
-        detail: `${whereIs(file, layer)}: ${screen.name} is ${name} now`,
+        detail: `${screen.name} is ${name} now`,
         autoFix: {
           label: `Use ${name}`,
           writes: setPart(layer, 'click', withName(click, name)),
@@ -104,7 +103,7 @@ export const clicksToDraw = eachLayer(
       return name && board && screenOf(file, board).name === name;
     });
     return {
-      detail: [whereIs(file, layer), name].filter(Boolean).join(': '),
+      detail: name,
       proposals: drawn.slice(0, 2).map((board) => ({
         label: `Go to ${board.name}`,
         writes: setPart(layer, 'click', {

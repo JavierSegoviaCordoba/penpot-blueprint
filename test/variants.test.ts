@@ -48,7 +48,7 @@ describe('what is said of the variants', () => {
     const before = read(said);
     const [problem, ...more] = problemsOf(before);
     expect(more).toEqual([]);
-    expect(problem.detail).toBe('Chip: “Checked=yes”, “Tone”');
+    expect(problem).toMatchObject({ where: 'Chip', detail: '“Checked=yes”, “Tone”' });
     expect(problem.autoFix?.label).toBe('Use checked = yes, tone');
     const next = after(before, problem.autoFix!.writes);
     expect(problemsOf(next)).toEqual([]);

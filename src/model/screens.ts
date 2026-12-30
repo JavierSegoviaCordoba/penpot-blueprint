@@ -4,7 +4,7 @@ import { type File, type Layer, seenOf } from './file';
 /** Wider than this, a board is for a window and not for a phone. */
 export const wideFrom = 600;
 
-/** What a board is. If nobody said it, it is a page with the name and the width of the board. */
+/** What a board is, or what is proposed if nobody has said it: a page with its name and its width. */
 export function screenOf(file: File, layer: Layer): ScreenData {
   const said = seenOf(file, layer).data.screen;
   if (said) return said;

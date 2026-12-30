@@ -17,6 +17,10 @@ const fixes = (...layers: RawLayer[]) =>
   Object.fromEntries(
     autoFixesOf(missing(...layers)).map(({ target, value }) => [target, JSON.parse(value!).value]),
   );
+const proposed = (...layers: RawLayer[]) =>
+  missing(...layers)
+    .flatMap(({ proposals = [] }) => proposals)
+    .map(({ writes: [{ value }] }) => JSON.parse(value!).value);
 const ellipsis: Room = { lines: 1, tooLong: 'ellipsis' };
 
 describe('a text that does not say what happens if it is too long', () => {
@@ -45,12 +49,14 @@ describe('a text that does not say what happens if it is too long', () => {
     const large = main({ id: 'large', name: 'value', words: 'Value', box: box('height') });
     const copy = layer({ id: 'copy', words: '1,234.50 €', origins: ['value'], box: box('width') });
     const shrink = { lines: 1, tooLong: 'shrink' };
-    expect(fixes(value, large, copy)).toEqual({ value: shrink, large: { tooLong: 'wrap' } });
+    expect(fixes(value, large, copy)).toEqual({ large: { tooLong: 'wrap' } });
+    expect(proposed(value, copy)).toEqual([shrink]);
   });
 
   it('takes more lines if it is an amount out of a component, which cannot get smaller', () => {
     const total = layer({ id: 'total', words: '$1,234.50', box: box('width') });
-    expect(fixes(total)).toEqual({ total: { tooLong: 'wrap' } });
+    expect(fixes(total)).toEqual({});
+    expect(proposed(total)).toEqual([{ tooLong: 'wrap' }]);
   });
 
   it('is not one that says it, nor what is written in a field, nor what is drawn by hand', () => {
@@ -82,6 +88,10 @@ describe('an amount with an ellipsis', () => {
     expect(JSON.parse(one.proposals![0].writes[0].value!).value.tooLong).toBe('shrink');
   });
 
+  it.each(['1.234 €', '1.234 EUR', 'USD 1,234.50'])('has a currency: %s', (words) => {
+    expect(cut(main({ id: 'price', words, says }))).toHaveLength(1);
+  });
+
   it('is said once for all the copies of a component', () => {
     const value = main({ id: 'value', words: 'Value', says });
     const copies = ['a', 'b'].map((id) => layer({ id, words: '$12.50', origins: ['value'] }));
@@ -96,6 +106,8 @@ describe('an amount with an ellipsis', () => {
         main({ id: 'phrase', words: 'Pay 1,234.50 €', says }),
         main({ id: 'change', words: '1 € ≈ 7.8 ¥', says }),
         main({ id: 'seats', words: '18 / 30', says }),
+        main({ id: 'model', words: '3 PRO', says }),
+        main({ id: 'rate', words: '1 EUR = 1.1 USD', says }),
         main({ id: 'two', words: '20 €', says: { room: { lines: 2, tooLong: 'ellipsis' } } }),
         main({ id: 'price', words: '20 €', says: { room: { lines: 1, tooLong: 'shrink' } } }),
       ),

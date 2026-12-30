@@ -1,4 +1,5 @@
 import type { Write } from '../../bridge/messages';
+import type { Part } from '../../format';
 import { boardOf, type File, type Layer, seenOf } from '../file';
 
 export interface Fix {
@@ -11,7 +12,10 @@ export interface Found {
   /** What it is about, when it is not one layer: a key, a language… */
   about?: string;
   title: string;
-  detail: string;
+  /** The screen or the component that has it. */
+  where?: string;
+  /** What else is known of it. */
+  detail?: string;
   layers: string[];
   /** The only right answer: it can be written without asking, and nothing is lost. */
   autoFix?: Fix;
@@ -55,9 +59,19 @@ export const eachLayer = (
     }),
 });
 
+/** The layers that say that part by themselves, and not because of their component. */
+export const sayersOf = (file: File, part: Part): Layer[] =>
+  [...file.layers.values()].filter((layer) => {
+    const { data, own } = seenOf(file, layer);
+    return !layer.aside && own.has(part) && data[part] != null;
+  });
+
+/** Where it is and what is known of it, in one line. */
+export const lineOf = ({ where, detail }: Found) => [where, detail].filter(Boolean).join(': ');
+
 export const aboutLayer = (file: File, layer: Layer): Found => ({
   title: layer.kind === 'text' ? `“${layer.words}”` : layer.name,
-  detail: whereIs(file, layer),
+  where: whereIs(file, layer),
   layers: [layer.id],
 });
 

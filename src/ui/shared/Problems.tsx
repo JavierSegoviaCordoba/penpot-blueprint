@@ -1,4 +1,4 @@
-import type { Problem } from '../../model/problems';
+import { lineOf, type Problem } from '../../model/problems';
 import { goTo, save } from '../bridge';
 import { useTab } from '../context';
 
@@ -16,12 +16,12 @@ export function Problems({ list, here = false }: { list: Problem[]; here?: boole
         {here ? (
           <p>
             <b>{problem.group}</b>
-            <small>{problem.detail}</small>
+            <small>{lineOf(problem)}</small>
           </p>
         ) : (
           <button disabled={!problem.layers.length} onClick={() => open(problem.layers[0])}>
             <b>{problem.title}</b>
-            <small>{problem.detail}</small>
+            <small>{lineOf(problem)}</small>
           </button>
         )}
         {fixes.length > 0 && (

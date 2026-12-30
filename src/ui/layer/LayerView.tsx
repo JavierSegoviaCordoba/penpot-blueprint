@@ -6,9 +6,11 @@ import {
   MousePointerClick,
   TriangleAlert,
 } from 'lucide-react';
+import { useState } from 'react';
 import type { LayerData, Part } from '../../format';
 import { say, unsay } from '../../model/component';
 import { type Layer, seenOf, translationsOf, usesOf } from '../../model/file';
+import { canSay } from '../../model/place';
 import { isComplete } from '../../model/plurals';
 import { save } from '../bridge';
 import { keepOpen, useOpened } from '../context';
@@ -40,6 +42,8 @@ function OneLayer({ layer }: { layer: Layer }) {
   const seen = seenOf(file, layer);
   const { data } = seen;
   const wrong = problems.filter((problem) => problem.layers.includes(layer.id));
+  /** A row that somebody has added, and that says nothing yet. */
+  const [asking, setAsking] = useState<{ layer: string; part: Part }>();
   const textKey = data.text?.kind === 'fixed' ? data.text.key : '';
 
   const set = <P extends Part>(part: P, value: LayerData[P]) => save(say(file, layer, part, value));
@@ -56,22 +60,33 @@ function OneLayer({ layer }: { layer: Layer }) {
         }
       : undefined;
 
-  const possible = parts.filter((view) => view.fits(layer) || seen.own.has(view.part));
-  const shown = possible.filter((view) => !view.start || data[view.part] != null);
-  const row = ({ part, name, icon, summary, startsOpen, start, Panel }: PartView) => (
-    <Fold
-      key={part}
-      id={part}
-      icon={icon}
-      name={name}
-      startsOpen={startsOpen}
-      summary={summary(data, layer, file)}
-      from={originOf(part)}
-      onRemove={start && (() => remove(part))}
-    >
-      <Panel layer={layer} data={data} set={set} />
-    </Fold>
+  const possible = parts.filter(
+    ({ part, fits }) => (fits(layer) && canSay(layer, part)) || seen.own.has(part),
   );
+  const isAdded = ({ start, asks }: PartView) => !!start || !!asks;
+  const shown = possible.filter(
+    (view) =>
+      !isAdded(view) ||
+      data[view.part] != null ||
+      (asking?.layer === layer.id && asking.part === view.part),
+  );
+  const row = (view: PartView) => {
+    const { part, name, icon, summary, startsOpen, Panel } = view;
+    return (
+      <Fold
+        key={part}
+        id={part}
+        icon={icon}
+        name={name}
+        startsOpen={startsOpen}
+        summary={summary(data, layer, file)}
+        from={originOf(part)}
+        onRemove={isAdded(view) && data[part] != null ? () => remove(part) : undefined}
+      >
+        <Panel layer={layer} data={data} set={set} />
+      </Fold>
+    );
+  };
 
   return (
     <>
@@ -118,7 +133,8 @@ function OneLayer({ layer }: { layer: Layer }) {
         options={possible.filter((view) => !shown.includes(view))}
         onAdd={(view) => {
           keepOpen(view.part);
-          set(view.part, view.start!(layer));
+          setAsking(view.asks && { layer: layer.id, part: view.part });
+          if (view.start) set(view.part, view.start(layer));
         }}
       />
       <section>

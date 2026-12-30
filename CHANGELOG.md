@@ -25,16 +25,20 @@
 - what could not be saved is said, and what was written in the field stays there to try it again
 - a page that cannot be read is said, with its reason, and the others are read
 - the strings that no layer says, in a list, with a button that takes one away
+- more to fix: a board that nobody has decided, what only some variants of a component say, data in a layer
+  that cannot have it, a field that says only a part, a text that cannot do what it says when it is too
+  long, a key that the code cannot use, a token that is not in the file, and the broken data of a library
 - a list of what is left to fix, for the selected layer and for the whole file, without what is hidden in a
   copy
 - one button that fixes all that has only one right answer: a key that is gone, a click with the old
-  name of its screen, and what the box of a text does when it is too long
+  name of its screen, and what the box of a text does when it is too long. What to do with an amount is
+  a proposal
 - an extension for penpot-cli: the whole file as JSON in both ways, commands for texts, translations,
   clicks, states and any other part, and the same list of what is left to fix
 - what is clicked (tab, checkbox, radio, switch), the variants of a field while writing and with an error,
   room for a pinned bar, and clicks to screens of other files, listed in the library by
   `penpot-cli blueprint screens`
-- the name for screen readers of what has no words, as the arrow of the previous day
+- the name for screen readers of what has no words, as the arrow of the previous day: a person writes it
 - clicks that leave the app, and come back to a screen or not, and clicks to a screen that is not drawn
   yet, whose names are picked among the ones of the file
 - texts that are one of several, and the app chooses which one

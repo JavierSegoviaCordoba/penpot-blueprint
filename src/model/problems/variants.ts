@@ -4,7 +4,7 @@ import { sorted } from '../same';
 import { isSameName, propertyOf, valueOf } from '../variants';
 import { setPart } from '../writes';
 import { type Mention, mentionsOf, type Naming, naming } from './mentions';
-import { aboutLayer, type Fix, type Found, type Rule, whereIs } from './problem';
+import { aboutLayer, type Fix, type Found, type Rule } from './problem';
 
 /** Something that is said, and that the component does not have. */
 interface Gone extends Mention {
@@ -55,7 +55,7 @@ function about(file: File, layers: Layer[], part: Naming): Found | undefined {
   const found = {
     ...aboutLayer(file, layer),
     ...(part !== 'variants' && { about: part, title: `${layer.name}: ${part}` }),
-    detail: `${whereIs(file, layer)}: ${gone.map(({ said }) => `“${said}”`).join(', ')}`,
+    detail: gone.map(({ said }) => `“${said}”`).join(', '),
     layers: layers.map(({ id }) => id),
   };
   const fix = (label: string, value: LayerData[Naming]): Fix => ({

@@ -114,13 +114,12 @@ describe('what is picked and not written', () => {
     expect(set).toHaveBeenLastCalledWith('effects', { glow: 'shadow' });
   });
 
-  it('is what an arrow is for who can not see it, first with the name of its layer', async () => {
+  it('is what an arrow is for who can not see it', async () => {
     const arrow = layer({ id: 'a', name: 'Icons / previous-day', kind: 'board' });
     const file = readFile(rawFile({ layers: [arrow] }));
-    const { fits, start } = partView('accessibleName');
+    const { fits } = partView('accessibleName');
     const one = file.layers.get('a')!;
     expect(fits(one)).toBe(true);
-    expect(start!(one)).toBe('Previous day');
 
     const says = { accessibleName: 'Previous day' };
     const { set, user } = open('accessibleName', layer({ ...arrow, says }));

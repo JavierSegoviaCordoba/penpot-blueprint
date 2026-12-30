@@ -23,7 +23,7 @@ The names of the parts and their values are in [the format](https://github.com/J
 **The components first**, in their library. Then the screens, that only say what is different in them.
 
 1. **Languages**, in the window: the first one is the one of the design.
-2. **Boards**: what each one is. Give a state its screen, and take out what is not a screen.
+2. **Boards**: what each one is. Until it is said, nothing is made of a board. Give a state its screen, and take out what is not a screen.
 3. **Clicks**, **fields**, **lists**.
 4. **Texts**: fixed or data. Then keys and translations.
 5. **Look at it in the other languages**: the tab Preview of the window, with the screen or a layer selected. It lays it out again with the translations, says how many

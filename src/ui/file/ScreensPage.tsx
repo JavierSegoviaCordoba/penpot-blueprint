@@ -15,7 +15,10 @@ export function ScreensPage() {
     }
     return count;
   }, [file, problems]);
-  const found = file.boards.filter((board) => includes(`${board.name} ${board.page}`, search));
+  const undecided = new Set(file.undecided);
+  const found = [...file.undecided, ...file.boards].filter((board) =>
+    includes(`${board.name} ${board.page}`, search),
+  );
   return (
     <>
       <div className="bar">
@@ -27,7 +30,9 @@ export function ScreensPage() {
           <button key={board.id} onClick={() => goTo(board.id)}>
             <Thumb board={board.id} />
             <b>{board.name}</b>
-            {wrong.has(board.id) ? (
+            {undecided.has(board) ? (
+              <span className="count">To decide</span>
+            ) : wrong.has(board.id) ? (
               <span className="count">{wrong.get(board.id)} to fix</span>
             ) : (
               <small>Ready</small>

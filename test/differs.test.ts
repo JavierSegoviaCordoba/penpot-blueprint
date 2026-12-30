@@ -38,7 +38,8 @@ describe('what is said of all the variants', () => {
     expect(saidIn(next)).toEqual([yes, yes]);
     expect(problemsOf(next)).toEqual([]);
     expect(saidIn(after(next, unsay(next, one, 'variants')))).toEqual([undefined, undefined]);
-    expect(say(read, one, 'scroll', 'vertical').map(({ target }) => target)).toEqual(['v1']);
+    const click = { kind: 'undecided' as const };
+    expect(say(read, one, 'click', click).map(({ target }) => target)).toEqual(['v1']);
   });
 
   it('is of a copy alone when it is said there', () => {
@@ -92,9 +93,54 @@ describe('what is said of all the variants', () => {
   });
 });
 
+describe('the rest of what a component is', () => {
+  const field = { type: 'choice' as const };
+  const fieldsIn = (read: File) =>
+    [...read.layers.values()].map((one) => seenOf(read, one).data.field ?? undefined);
+
+  it('is asked to a person when only some variants say it: in all, or in none', () => {
+    const read = chip({ field }, {}, {});
+    const [problem, ...more] = problemsOf(read);
+    expect(more).toEqual([]);
+    expect(problem).toMatchObject({
+      title: 'Chip: field',
+      detail: '2 of its 3 variants say nothing',
+    });
+    expect(problem.autoFix).toBeUndefined();
+    const [inAll, inNone] = problem.proposals!;
+    expect([inAll.label, inNone.label]).toEqual(['Say in all: type choice', 'In none']);
+    expect(fieldsIn(after(read, inAll.writes))).toEqual([field, field, field]);
+    expect(fieldsIn(after(read, inNone.writes))).toEqual([undefined, undefined, undefined]);
+  });
+
+  it('is said at once in all of them', () => {
+    const read = chip({}, {});
+    const next = after(read, say(read, read.layers.get('v0')!, 'field', field));
+    expect(fieldsIn(next)).toEqual([field, field]);
+    expect(problemsOf(next)).toEqual([]);
+  });
+
+  it('is not its click, but the variants that have it are clicked in the same way', () => {
+    const [tab, button] = [
+      { kind: 'undecided', as: 'tab' } as const,
+      { kind: 'undecided' } as const,
+    ];
+    expect(problemsOf(chip({ click: tab }, {}))).toEqual([]);
+    const read = chip({ click: tab }, { click: button }, {});
+    const [problem] = problemsOf(read);
+    expect(problem).toMatchObject({ rule: 'variants-clicked-differently', layers: ['v0', 'v1'] });
+    expect(problemsOf(after(read, problem.proposals![0].writes))).toEqual([]);
+  });
+});
+
 describe('the variants of a field and the responsive one', () => {
   it('are told when they are gone, each part by itself', () => {
-    const field = { type: 'text' as const, focusedVariant: 'checked = on', errorVariant: 'x = no' };
+    const field = {
+      type: 'text' as const,
+      focusedVariant: 'checked = on',
+      errorVariant: 'x = no',
+      error: 'help',
+    };
     const read = chip({ field, responsive: { variant: 'Tone=soft' } });
     const problems = problemsOf(read);
     expect(problems.map(({ id }) => id)).toEqual([

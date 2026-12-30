@@ -55,8 +55,9 @@ Each part is a key, and its value is `{ "of": "<the id of the layer>", "value": 
 
 The exact values are in [`src/format`](../src/format).
 
-A board without `screen` is a page with the name of the board: `narrow` if it has less than 600 of
-width, and `wide` if not.
+A board without `screen` is one that nobody has decided: nothing is made of it, and it is something to
+fix. The window proposes a page with the name of the board: `narrow` if it has less than 600 of width,
+and `wide` if not.
 
 A board whose `screen` is `null`, as `{ "of": "<the id of the board>", "value": null }`, is not a screen:
 it is a sheet of icons, or a page of notes. Nothing is made of it, but the components that are in it are
@@ -127,7 +128,22 @@ chosen, whatever the names of its variants are.
 
 The names are the ones of its properties and values, as `property = value`. A name that the component
 does not have is something to fix. A copy has what its own variant says, so it is written in all
-the variants of the component, and the same: another thing in one of them is something to fix.
+the variants of the component, and the same: another thing in one of them is something to fix. So is
+any other part of a component that only some of its variants say, but `click`: a variant that can't be
+used has none, and the ones that have it are clicked in the same way.
+
+### Where each part can be
+
+| Layer                              | Parts                                                                      |
+| ---------------------------------- | -------------------------------------------------------------------------- |
+| A component                        | All but `text`, `room`, `screen`, `list` and `progress`                    |
+| A whole screen                     | `screen` and `scroll`, that is not `horizontal`                            |
+| A text                             | `text`, `room` and `click`; in a copy, `keyboard`, `effects` and `picture` |
+| Any other layer, also a whole copy | All but `text`, `room`, `screen` and what only a component is              |
+
+All of them can have a `description`. Only a component is `native`, `responsive` or `shared`, has
+`variants`, is the `notice`, or gives its shadow the color of its picture. Only a component, or a copy of
+one, is clicked as something that is not a button.
 
 ### What a copy has
 

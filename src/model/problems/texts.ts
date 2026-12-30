@@ -1,14 +1,17 @@
-import { type File, sourceOf, translationsOf, usesOf } from '../file';
+import { type File, isBroken, sourceOf, translationsOf, usesOf } from '../file';
 import { keysThatSay } from '../keys';
 import { lostPieces, templateOf } from '../pieces';
 import { isPlural } from '../plurals';
 import { chooseKey, setWords } from '../writes';
-import { dataOf, eachLayer, isAsked, whereIs } from './problem';
+import { dataOf, eachLayer, isAsked } from './problem';
 
 export const undecidedTexts = eachLayer('text-to-decide', 'Texts to decide', (file, layer) => {
-  if (layer.kind !== 'text' || !layer.words.trim() || dataOf(file, layer).text) return;
-  if (!isAsked(layer)) return;
-  return { detail: `${whereIs(file, layer)}: is it fixed or data?` };
+  if (layer.kind !== 'text' || !layer.words.trim() || !isAsked(layer)) return;
+  const { text } = dataOf(file, layer);
+  if (text?.kind === 'data' && !text.name.trim())
+    return { detail: 'what is the name of its data?' };
+  if (text) return;
+  return { detail: 'is it fixed or data?' };
 });
 
 export const textsWithoutKey = eachLayer(
@@ -42,9 +45,11 @@ const sayTheSame = (file: File, key: string) =>
 export const lostStrings = eachLayer('key-is-gone', 'Texts whose key is gone', (file, layer) => {
   const { text } = dataOf(file, layer);
   if (text?.kind !== 'fixed' || !text.key || translationsOf(file, text.key)) return;
+  // It is there, and what is wrong with it is told: another one would hide its translations.
+  if (isBroken(file, text.key)) return;
   const template = templateOf(layer.words, text.pieces);
   return {
-    detail: `${whereIs(file, layer)}: ${text.key}`,
+    detail: text.key,
     ...(sayTheSame(file, text.key) && {
       autoFix: {
         label: 'Make it again',
@@ -68,7 +73,7 @@ export const textsThatSayAnother = eachLayer(
     if (forms.includes(template)) return;
     const { [text.key]: here } = file.strings;
     return {
-      detail: `${whereIs(file, layer)}: ${text.key} says “${isPlural(says) ? says.other : says}”`,
+      detail: `${text.key} says “${isPlural(says) ? says.other : says}”`,
       proposals:
         here && !isPlural(says)
           ? [
@@ -90,6 +95,6 @@ export const textsWithLostPieces = eachLayer(
     if (layer.kind !== 'text' || text?.kind !== 'fixed') return;
     const lost = lostPieces(layer.words, text.pieces);
     if (!lost.length) return;
-    return { detail: `${whereIs(file, layer)}: ${lost.map((p) => `“${p.words}”`).join(', ')}` };
+    return { detail: lost.map((p) => `“${p.words}”`).join(', ') };
   },
 );

@@ -1,6 +1,5 @@
 import type { File, Layer } from '../model/file';
-import { type Fix, type Found, type Rule, rules as all } from '../model/problems';
-import { whereIs } from '../model/problems/problem';
+import { type Fix, type Found, lineOf, type Rule, rules as all } from '../model/problems';
 import type { Fault, Rule as CliRule } from './api';
 import { opsOf } from './data';
 
@@ -23,18 +22,17 @@ function faultOf(file: File, { group }: Rule, found: Found): Fault {
   return {
     ...(layer && { layer: whereOf(file, layer) }),
     about,
-    problem: [group, ...whatOf(file, found, layer)].join(': '),
+    problem: [group, ...whatOf(found, layer)].join(': '),
     ...(autoFix && { autoFix: fixOf(autoFix) }),
     ...(proposals?.length && { proposals: proposals.map(fixOf) }),
   };
 }
 
 /** The layer and its screen are said already. */
-function whatOf(file: File, { about, title, detail }: Found, layer: Layer | undefined): string[] {
-  if (!layer || about) return [title, detail];
-  const where = whereIs(file, layer);
-  const more = detail === where ? '' : detail.replace(`${where}: `, '');
-  return [layer.kind === 'text' ? title : '', more].filter(Boolean);
+function whatOf(found: Found, layer: Layer | undefined): string[] {
+  const { about, title, detail = '' } = found;
+  if (!layer || about) return [title, lineOf(found)].filter(Boolean);
+  return [layer.kind === 'text' ? title : '', detail].filter(Boolean);
 }
 
 const whereOf = (file: File, { id, name, path, screen }: Layer) => ({

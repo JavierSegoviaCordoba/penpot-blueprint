@@ -27,10 +27,12 @@ export interface PartView {
   group?: Group;
   /** What it has on adding it. The rows without it are always there. */
   start?: (layer: Layer) => LayerData[Part];
+  /** On adding it, it has nothing until the person writes it. */
+  asks?: true;
   startsOpen?: boolean;
 }
 
 export const isText = (layer: Layer) => layer.kind === 'text';
 export const isBoard = (layer: Layer) => layer.kind === 'board';
-export const isScreen = (layer: Layer) => layer.id === layer.screen;
+export const isScreen = (layer: Layer) => !!layer.top;
 export const isComponent = (layer: Layer) => layer.root;

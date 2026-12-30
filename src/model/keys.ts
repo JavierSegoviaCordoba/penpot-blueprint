@@ -11,6 +11,12 @@ export const slug = (words: string) =>
     .replace(/[^a-z0-9]+/g, '_')
     .replace(/^_+|_+$/g, '');
 
+/** The code of the app has a name for each key, as `payment.pay_now`. */
+export const isKey = (key: string) => /^[a-z0-9]+([._-][a-z0-9]+)*$/.test(key);
+
+/** The closest one that the code can use. */
+export const keyFrom = (words: string) => words.split('.').map(slug).filter(Boolean).join('.');
+
 /**
  * A key for a text: where it is, and the start of what it says. `mine` is the one that it has now, when
  * no other text has it.

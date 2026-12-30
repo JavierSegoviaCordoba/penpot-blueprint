@@ -2,7 +2,7 @@ import type { FixedText } from '../../format';
 import { type File, type Layer, seenOf, translationsOf } from '../file';
 import { isPlural } from '../plurals';
 import { setPart } from '../writes';
-import { aboutLayer, type Fix, type Found, type Rule, whereIs } from './problem';
+import { aboutLayer, type Fix, type Found, type Rule } from './problem';
 
 interface Said {
   layer: Layer;
@@ -37,7 +37,7 @@ function about(file: File, all: Said[]): Found {
   const found = {
     ...aboutLayer(file, layer),
     about: text.key,
-    detail: `${whereIs(file, layer)}: ${text.key}`,
+    detail: text.key,
     layers: all.map((one) => one.layer.id),
   };
   const names = [...new Set(all.flatMap(dataOf).map(({ name }) => name))];

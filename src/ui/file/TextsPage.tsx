@@ -13,7 +13,7 @@ export function TextsPage({ onOpen }: { onOpen: (key: string) => void }) {
   const { file } = useOpened();
   const { strings, languages } = file;
   const [search, setSearch] = useKept('texts.search', '');
-  const [filter, setFilter] = useKept<Filter>('texts.filter', 'all');
+  const [filter, setFilter] = useKept('texts.filter', 'all');
 
   const missingIn = (key: string) =>
     languages.filter((language) => !isComplete(language, strings[key][language]));

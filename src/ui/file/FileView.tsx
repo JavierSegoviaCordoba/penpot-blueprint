@@ -10,7 +10,7 @@ import { TextPage } from './TextPage';
 /** Everything of the file. A row of the menu goes in, and the arrow comes back to where it was. */
 export function FileView() {
   const { file } = useOpened();
-  const [[id, textKey], setRoute] = useKept<string[]>('route', []);
+  const [[id, textKey], setRoute] = useKept('route', []);
   const page = pages.find((one) => one.id === id);
   if (!page) return <Menu onOpen={(next) => setRoute([next])} />;
   if (textKey && file.strings[textKey]) {
