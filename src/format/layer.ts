@@ -1,8 +1,8 @@
 import { z } from 'zod';
 import { Click } from './click';
-import { Calendar, Custom, Native, Notice, Responsive, SystemBar } from './component';
+import { Calendar, Custom, Native, Notice, Responsive, SystemBar, Variants } from './component';
 import { FieldData, Keyboard } from './field';
-import { Effects, List, Picture, Scroll } from './look';
+import { Effects, List, Picture, Progress, Scroll } from './look';
 import { ScreenData } from './screen';
 import { Room, TextData } from './text';
 
@@ -22,6 +22,7 @@ export const partSchemas = {
   field: FieldData,
   keyboard: Keyboard,
   effects: Effects,
+  progress: Progress,
   picture: Picture,
   native: Native,
   calendar: Calendar,
@@ -32,6 +33,7 @@ export const partSchemas = {
   notice: Notice,
   systemBar: SystemBar,
   responsive: Responsive,
+  variants: Variants,
   accessibleName: z.string().trim().min(1),
   description: z.string(),
 } as const;

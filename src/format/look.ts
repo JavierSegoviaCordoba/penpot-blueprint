@@ -28,3 +28,6 @@ export type Picture = z.infer<typeof Picture>;
 /** The app puts as many as it has. The ones of the design are samples. */
 export const List = z.strictObject({ name: z.string() });
 export const Scroll = z.enum(['vertical', 'horizontal']);
+
+/** The part of its track that fills, as in a progress bar: the side that grows. */
+export const Progress = z.enum(['width', 'height']);

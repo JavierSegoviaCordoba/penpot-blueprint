@@ -4,6 +4,10 @@
 
 ### Added
 
+- data that is a number, in a whole text or in a piece of it, `number`: without it, `007` stays `007`
+- the part of a progress bar or of a chart that fills, `progress`, and the side that grows
+- what the variants of a component mean, `variants`: the one of what is chosen, the one of what can't be used,
+  and the properties that the app can change in the copies. A variant that is gone is something to fix
 - a field that is one of a list, `field.type` `choice`;
   and `shared`, a component whose data the app gives once
 - what a picture does under the pointer: a light sweeps over it, it comes closer, or both

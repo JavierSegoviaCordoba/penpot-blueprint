@@ -9,18 +9,18 @@ read and write.
 
 ### What a layer can say
 
-|                          |                                                                                                                                                                              |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Text**                 | It is fixed, with a key and its translations, or it is data of the app. Some of its words can be data, or have their own color and weight by token                           |
-| **Space**                | What happens if it is too long: more lines, an ellipsis, smaller letters or only its icon. Every text says it                                                                |
-| **Clickable**            | It goes to a screen, does an action, opens a web, leaves the app, or goes to a screen that is not drawn yet                                                                  |
-| **Screen readers**       | What an arrow or another thing without words is for who can't see it                                                                                                         |
-| **Screen**               | Its name, its window, how it opens, and the state that it draws, found among the ones of the file; or that the board is not a screen, as a sheet of icons                    |
-| **Lists**                | A list of data, or it scrolls                                                                                                                                                |
-| **Fields**               | What is written in it, its error, and what the keyboard does                                                                                                                 |
-| **Pictures and effects** | A picture of the app, its glow, what spins and how it appears                                                                                                                |
-| **Components**           | The native one of Android or iOS, its responsive variant, a calendar, a navigation, the notice of what is under construction, a bar of the system, or something made by hand |
-| **Description**          | What the team should know                                                                                                                                                    |
+|                          |                                                                                                                                                                                                                                                                  |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Text**                 | It is fixed, with a key and its translations, or it is data of the app, a text or a number. Some of its words can be data, or have their own color and weight by token                                                                                           |
+| **Space**                | What happens if it is too long: more lines, an ellipsis, smaller letters or only its icon. Every text says it                                                                                                                                                    |
+| **Clickable**            | It goes to a screen, does an action, opens a web, leaves the app, or goes to a screen that is not drawn yet                                                                                                                                                      |
+| **Screen readers**       | What an arrow or another thing without words is for who can't see it                                                                                                                                                                                             |
+| **Screen**               | Its name, its window, how it opens, and the state that it draws, found among the ones of the file; or that the board is not a screen, as a sheet of icons                                                                                                        |
+| **Lists**                | A list of data, or it scrolls                                                                                                                                                                                                                                    |
+| **Fields**               | What is written in it, its error, and what the keyboard does                                                                                                                                                                                                     |
+| **Pictures and effects** | A picture of the app, its glow, what spins, how it appears, and the part of a progress bar that fills                                                                                                                                                            |
+| **Components**           | The native one of Android or iOS, its responsive variant, the ones of what is chosen or can't be used, what the app can change in its copies, a calendar, a navigation, the notice of what is under construction, a bar of the system, or something made by hand |
+| **Description**          | What the team should know                                                                                                                                                                                                                                        |
 
 A copy has what its component says, also if the component is in a library, until somebody says another
 thing of that copy.
@@ -77,7 +77,7 @@ penpot-cli extension add http://localhost:4401/manifest.json
 | ------------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | `penpot-cli blueprint json "Shop/App" --out app.json`               | The whole file as one JSON                                             |
 | `penpot-cli blueprint put "Shop/App" app.json`                      | Each layer and each string of that JSON ends as there                  |
-| `penpot-cli blueprint text "Shop/App" "Payment > title"`            | A fixed text, with a key; or `--data price`                            |
+| `penpot-cli blueprint text "Shop/App" "Payment > title"`            | A fixed text, with a key; or `--data price`, and `--number`            |
 | `penpot-cli blueprint translate "Shop/App" payment.title es "Pago"` | What a text says in a language                                         |
 | `penpot-cli blueprint click "Shop/App" "Pay now" --screen Payment`  | What a click does; or `--action`, `--link`, `--outside` or `--missing` |
 | `penpot-cli blueprint state "Shop/App" "Trips empty" Empty`         | The state that a board draws                                           |

@@ -47,11 +47,14 @@ export function sayingOf(file: File, layer: Layer, language: string): Saying | u
   return runs ? { id, runs } : { id, left: 'unknown-piece', key };
 }
 
-/** The form of the number that the design shows. */
+/** The form of the number that the design shows: the first one that is said to be it, or that looks so. */
 function formFor(language: string, words: Words, pieces: Piece[] = []): string {
   if (!isPlural(words)) return words;
-  const count = pieces.find((piece) => piece.data && /^\d+$/.test(piece.words));
-  const form = count && new Intl.PluralRules(language).select(Number(count.words));
+  const isWhole = ({ words }: Piece) => /^\d+$/.test(words);
+  const count =
+    pieces.find((piece) => piece.number) ?? pieces.find((piece) => piece.data && isWhole(piece));
+  const form =
+    count && isWhole(count) && new Intl.PluralRules(language).select(Number(count.words));
   return (form && words[form]) || words.other;
 }
 

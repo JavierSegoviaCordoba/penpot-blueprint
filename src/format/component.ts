@@ -22,3 +22,14 @@ export const Notice = z.literal('underConstruction');
 
 /** The variant that is the same component drawn for less room, as `size = compact`. */
 export const Responsive = z.strictObject({ variant: z.string() });
+
+/** What the variants of a component mean. Without a part, nobody has said it. */
+export const Variants = z.strictObject({
+  /** The variant that draws it when it is chosen, as `checked = yes`. */
+  selected: z.string().min(1).optional(),
+  /** The variant that draws it when it can't be used, as `state = disabled`. */
+  disabled: z.string().min(1).optional(),
+  /** The properties whose value the app can change in the copies. The others stay as in the design. */
+  chosenByApp: z.array(z.string().min(1)).min(1).optional(),
+});
+export type Variants = z.infer<typeof Variants>;

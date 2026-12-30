@@ -16,9 +16,11 @@ import { field } from './parts/fields';
 import { keyboard } from './parts/keyboard';
 import { list, scroll } from './parts/lists';
 import { effects, picture } from './parts/look';
+import { progress } from './parts/progress';
 import { room } from './parts/room';
 import { screen } from './parts/screen';
 import { text } from './parts/text';
+import { variants } from './parts/variants';
 
 /** Every row that a layer can have, in their order. A new feature is one more here, never a new tab. */
 export const parts: PartView[] = [
@@ -33,8 +35,10 @@ export const parts: PartView[] = [
   field,
   keyboard,
   effects,
+  progress,
   native,
   responsive,
+  variants,
   calendar,
   navigation,
   shared,

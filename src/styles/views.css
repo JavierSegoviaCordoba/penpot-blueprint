@@ -263,6 +263,9 @@ button.line:hover {
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
+.problem small {
+  overflow-wrap: anywhere;
+}
 .problem b {
   font-weight: 500;
   overflow-wrap: anywhere;

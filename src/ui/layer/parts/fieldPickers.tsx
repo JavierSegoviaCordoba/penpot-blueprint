@@ -1,9 +1,7 @@
 import type { FieldData } from '../../../format';
 import type { File, Layer } from '../../../model/file';
-import { Combo } from '../../controls/Combo';
-import { includes } from '../../controls/Search';
-import { Row } from '../../controls/Row';
 import { useOpened } from '../../context';
+import { OnePicker } from '../../shared/OnePicker';
 import type { PanelProps } from '../part';
 
 /** What names something of the field is picked from what there is, so that no name is mistyped. */
@@ -26,19 +24,14 @@ export function FieldPickers({
   return rows
     .filter(({ key, all }) => all.length || field[key])
     .map(({ key, label, none, all }) => (
-      <Row key={key} label={label}>
-        <Combo
-          label={label}
-          placeholder={none}
-          value={field[key] ?? ''}
-          choicesOf={(search) =>
-            [{ value: '', label: none }, ...all.map((value) => ({ value, label: value }))].filter(
-              (choice) => includes(choice.label, search),
-            )
-          }
-          onPick={(value) => set('field', { ...field, [key]: value || undefined })}
-        />
-      </Row>
+      <OnePicker
+        key={key}
+        label={label}
+        none={none}
+        value={field[key]}
+        all={all}
+        onPick={(value) => set('field', { ...field, [key]: value })}
+      />
     ));
 }
 

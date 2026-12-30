@@ -12,6 +12,7 @@ export const text: BlueprintCommand = {
     key: ['key', 'the string that it says: payment.pay_now'],
     chosen: ['', 'the app chooses it among several strings, as the label of a status'],
     data: ['name', 'the app puts it: price'],
+    number: ['', 'with --data, it is a number: without it, 007 stays 007'],
   },
   writes: true,
   async run(c, [name, of]) {
@@ -19,12 +20,15 @@ export const text: BlueprintCommand = {
     if (data !== undefined && (asked !== undefined || c.options.chosen)) {
       return c.refuse('--data is alone: a text of the app has no --key nor --chosen');
     }
+    if (c.options.number && data === undefined) return c.refuse('--number is only for --data');
     const { id, file, layer } = await targetOf(c, name, of);
     if (layer.kind !== 'text') return c.refuse(`"${layer.name}" is not a text`);
-    if (data !== undefined) {
-      return c.write(id, opsOf(setPart(layer, 'text', { kind: 'data', name: data })));
-    }
     const before = seenOf(file, layer).data.text;
+    if (data !== undefined) {
+      const number = c.options.number || (before?.kind === 'data' && before.number);
+      const next = { kind: 'data' as const, name: data, ...(number && { number: true as const }) };
+      return c.write(id, opsOf(setPart(layer, 'text', next)));
+    }
     const { pieces, chosen } = before?.kind === 'fixed' ? before : {};
     const template = templateOf(layer.words, pieces);
     const key = asked ?? suggestKey(file, layer, template);

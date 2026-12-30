@@ -2,6 +2,8 @@ import type { ComponentType, ReactNode } from 'react';
 import type { LayerData, Part } from '../../format';
 import type { File, Layer } from '../../model/file';
 
+export { isMain } from '../../model/file';
+
 export interface PanelProps {
   layer: Layer;
   data: LayerData;
@@ -31,6 +33,4 @@ export interface PartView {
 export const isText = (layer: Layer) => layer.kind === 'text';
 export const isBoard = (layer: Layer) => layer.kind === 'board';
 export const isScreen = (layer: Layer) => layer.id === layer.screen;
-/** The layer that is a component, and not one of its copies. */
-export const isMain = (layer: Layer) => layer.root && !layer.origins.length;
 export const isComponent = (layer: Layer) => layer.root;

@@ -9,6 +9,8 @@ import { partView } from '../layer/parts';
 const ofComponents: Part[] = [
   'native',
   'responsive',
+  'variants',
+  'progress',
   'calendar',
   'navigation',
   'shared',

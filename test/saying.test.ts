@@ -63,6 +63,26 @@ describe('what a text says in another language', () => {
     expect('runs' in saying && saying.runs.map((run) => run.text).join('')).toBe(said);
   });
 
+  it('has the form of the piece that is said to be the number, and not of another one', () => {
+    const [table, count] = [
+      { name: 'table', words: '1', data: true as const },
+      { name: 'count', words: '3', data: true as const },
+    ];
+    const strings = {
+      seats: {
+        en: { one: 'Table {table}: {count} seat', other: 'Table {table}: {count} seats' },
+        es: { one: 'Mesa {table}: {count} plaza', other: 'Mesa {table}: {count} plazas' },
+      },
+    };
+    const said = (pieces: (typeof table | (typeof table & { number: true }))[]) => {
+      const text: TextData = { kind: 'fixed', key: 'seats', pieces };
+      const [saying] = says('Table 1: 3 seats', text, strings);
+      return 'runs' in saying && saying.runs.map((run) => run.text).join('');
+    };
+    expect(said([table, { ...count, number: true }])).toBe('Mesa 1: 3 plazas');
+    expect(said([table, count])).toBe('Mesa 1: 3 plaza');
+  });
+
   it('is of a string of a library too, and its languages can be chosen', () => {
     const all = { 'string:pay': '{"en":"Pay now","es":"Pagar","fr":"Payer"}' };
     const read = file({

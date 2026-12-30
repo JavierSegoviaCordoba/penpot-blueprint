@@ -13,6 +13,7 @@ import {
   textsWithoutKey,
   undecidedTexts,
 } from './texts';
+import { goneVariants } from './variants';
 
 export type { Fix, Found, Problem, Rule } from './problem';
 
@@ -25,6 +26,7 @@ export const rules: Rule[] = [
   textsThatSayAnother,
   textsWithLostPieces,
   translationsWithoutPieces,
+  goneVariants,
   severalStarts,
   amountsWithEllipsis,
   textsWithoutRoom,

@@ -41,13 +41,21 @@ function TextPanel({ layer, data, set }: PanelProps) {
         </p>
       )}
       {text?.kind === 'data' && (
-        <Row label="Name">
-          <Field
-            label="Name of the data"
-            value={text.name}
-            onSave={(name) => set('text', { kind: 'data', name })}
+        <>
+          <Row label="Name">
+            <Field
+              label="Name of the data"
+              value={text.name}
+              onSave={(name) => set('text', { ...text, name })}
+            />
+          </Row>
+          <SwitchRow
+            label="It is a number"
+            help="Without it, it is a text: 007 stays 007"
+            on={!!text.number}
+            onChange={(on) => set('text', { ...text, number: on || undefined })}
           />
-        </Row>
+        </>
       )}
       {text?.kind === 'fixed' && <FixedPanel layer={layer} text={text} file={file} />}
     </>
@@ -124,7 +132,9 @@ export const text: PartView = {
   Panel: TextPanel,
   summary: ({ text }) => {
     if (!text) return 'Fixed or data?';
-    if (text.kind === 'data') return `Data · ${text.name}`;
+    if (text.kind === 'data') {
+      return ['Data', text.name, text.number && 'A number'].filter(Boolean).join(' · ');
+    }
     return [text.key || 'Without a key', text.chosen && 'One of several']
       .filter(Boolean)
       .join(' · ');

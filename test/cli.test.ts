@@ -195,6 +195,18 @@ describe('the commands', () => {
     await expect(run(read, 'text', ['Trips', 'button'])).rejects.toThrow('is not a text');
   });
 
+  it('say that the data is a number, and keep it with another name', async () => {
+    const count = await run(read, 'text', ['Trips', 'label'], { data: 'count', number: true });
+    const text = { kind: 'data' as const, name: 'count', number: true as const };
+    expect(count.layers.label.text).toEqual(text);
+    const label = layer({ id: 'label', words: '3', says: { text } });
+    const next = await run(file({ layers: [label] }), 'text', ['Trips', 'label'], {
+      data: 'seats',
+    });
+    expect(next.layers.label.text).toEqual({ ...text, name: 'seats' });
+    await expect(run(read, 'text', ['Trips', 'label'], { number: true })).rejects.toThrow('--data');
+  });
+
   it('translate', async () => {
     const next = await run(read, 'translate', ['Trips', 'trips', 'es', 'Viajes']);
     expect(next.strings.trips).toEqual({ en: 'Trips', es: 'Viajes' });

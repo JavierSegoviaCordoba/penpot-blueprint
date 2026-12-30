@@ -1,38 +1,11 @@
-import { cleanup, render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { RawLayer, Token } from '../src/bridge/messages';
-import type { LayerData, Part } from '../src/format';
-import { readFile, seenOf } from '../src/model/file';
-import { OpenedContext } from '../src/ui/context';
+import { cleanup, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+import { readFile } from '../src/model/file';
 import { partView } from '../src/ui/layer/parts';
 import { layer, rawFile } from './files';
+import { open, pick } from './panel';
 
 afterEach(cleanup);
-
-const tokens: Token[] = [
-  { name: 'type.body', type: 'typography', value: '16' },
-  { name: 'type.small', type: 'typography', value: '12' },
-  { name: 'motion.fast', type: 'number', value: '120' },
-];
-
-/** The panel of a part of the first layer, and what it writes. */
-function open(part: Part, ...layers: RawLayer[]) {
-  const file = readFile({ ...rawFile({ layers }), tokens });
-  const one = file.layers.get(layers[0].id)!;
-  const set = vi.fn<(part: Part, value: LayerData[Part]) => void>();
-  const { Panel } = partView(part);
-  render(
-    <OpenedContext value={{ file, problems: [], selected: [one.id], theme: 'light' }}>
-      <Panel layer={one} data={seenOf(file, one).data} set={set} />
-    </OpenedContext>,
-  );
-  return { set, user: userEvent.setup() };
-}
-const pick = async (user: ReturnType<typeof userEvent.setup>, list: string, option: string) => {
-  await user.click(screen.getByRole('combobox', { name: list }));
-  await user.click(screen.getByRole('option', { name: new RegExp(option) }));
-};
 
 describe('what is picked and not written', () => {
   it('is the smallest typography of a text', async () => {

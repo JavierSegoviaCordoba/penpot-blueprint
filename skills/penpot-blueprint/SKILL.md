@@ -42,6 +42,9 @@ penpot-cli blueprint set "Shop/Library" "Input / email" field '{"type":"email"}'
 penpot-cli blueprint set "Shop/App" "Orders > rows" list '{"name":"orders"}'
 penpot-cli blueprint text "Shop/App" "Orders > title" --key orders.title
 penpot-cli blueprint text "Shop/App" "Orders > total" --data total
+penpot-cli blueprint text "Shop/App" "Orders > count" --data count --number
+penpot-cli blueprint set "Shop/Library" "Progress bar > fill" progress width
+penpot-cli blueprint set "Shop/Library" "Chip" variants '{"selected":"checked = yes","disabled":"state = disabled","chosenByApp":["tone"]}'
 penpot-cli blueprint translate "Shop/App" orders.title es "Pedidos"
 penpot-cli blueprint set "Shop/App" "Calendar > previous" accessibleName "Previous day"
 ```
@@ -62,6 +65,11 @@ penpot-cli blueprint set "Shop/App" "Calendar > previous" accessibleName "Previo
 - **Every arrow, bell or "..." has a name for screen readers**: what it does, and not what it looks like.
 - **Data and fixed are different things.** An amount, a date or a name of a person is data. A word of the design is fixed, and one of several, as the label of a
   status, is fixed and `--chosen`.
+- **Data is a text until somebody says that it is a number**, with `"number": true`: a count is one, and a code or a phone is not. The number of a string with
+  plural forms says it in its piece.
+- **The names of the variants say nothing by themselves.** `variants` says which one is of what is chosen, which one of what can't be used, and which properties
+  the app can change in the copies. Say the same in every variant: a copy has what its own one says. After renaming
+  a variant, look at `fixes`.
 - **Every text says what happens if it is too long**, with `room`, in its component: `{"tooLong":"wrap"}`, one or more lines with an `ellipsis`, or `shrink`. `fixes --from blueprint` finds the ones that do not, with the answer that their box gives. An amount of money never has an ellipsis: it gets smaller, or takes more lines.
 - **A text that does not fit in another language is a fault of the design.** Mend the component (more lines, an ellipsis, room to grow), and not only the translation.
 - **A key is needed to translate here.** Do not accept all the proposed ones at once: the same word can be two things, as "Open" in a button and in a status.

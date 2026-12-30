@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { decodeLayer, encodePart } from '../src/format';
 
+const count = { name: 'count', words: '3' };
+
 describe('what a layer has saved', () => {
   it('comes back as it was written, with the layer that it was written for', () => {
     const read = decodeLayer({
@@ -25,6 +27,15 @@ describe('what a layer has saved', () => {
     ['keyboard', { keys: { arrowRight: 'increment', escape: 'dismiss' } }],
     ['effects', { glow: 'shadow' }],
     ['notice', 'underConstruction'],
+    ['text', { kind: 'data', name: 'count', number: true }],
+    ['text', { kind: 'fixed', key: 'seats', pieces: [{ ...count, data: true, number: true }] }],
+    ['progress', 'width'],
+    ['progress', 'height'],
+    ['variants', {}],
+    [
+      'variants',
+      { selected: 'checked = yes', disabled: 'state = disabled', chosenByApp: ['tone'] },
+    ],
   ])('can say it: %s %o', (part, value) => {
     const read = decodeLayer({ [part]: encodePart('layer-1', value) });
     expect(read.faults).toEqual([]);
@@ -36,6 +47,11 @@ describe('what a layer has saved', () => {
     ['keyboard', { keys: { space: 'increment' } }],
     ['keyboard', { keys: { escape: 'explode' } }],
     ['notice', true],
+    ['text', { kind: 'data', name: 'count', number: false }],
+    ['text', { kind: 'fixed', key: 'seats', pieces: [{ ...count, number: true }] }],
+    ['progress', 'depth'],
+    ['variants', { chosenByApp: [] }],
+    ['variants', { selected: true }],
     ['room', { tooLong: 'ellipsis' }],
     ['room', { lines: 2, tooLong: 'wrap' }],
   ])('cannot say it: %s %o', (part, value) => {

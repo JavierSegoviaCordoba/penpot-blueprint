@@ -77,6 +77,8 @@ export const pages: Page[] = [
     <Component />,
     'native',
     'responsive',
+    'variants',
+    'progress',
     'calendar',
     'navigation',
     'shared',

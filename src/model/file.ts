@@ -137,6 +137,8 @@ function elsewhereOf({ data, libraries, id }: RawFile): Map<string, ScreenEntry>
 }
 
 export const seenOf = (file: File, layer: Layer): Seen => file.seen.get(layer.id)!;
+/** The layer that is a component, and not one of its copies. */
+export const isMain = (layer: Layer) => layer.root && !layer.origins.length;
 export const usesOf = (file: File, key: string): Layer[] => file.uses.get(key) ?? [];
 export const boardOf = (file: File, layer: Layer) => file.boards.find((b) => b.id === layer.screen);
 export const sourceOf = (file: File) => file.languages[0];

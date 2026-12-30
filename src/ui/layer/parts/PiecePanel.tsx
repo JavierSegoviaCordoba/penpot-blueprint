@@ -46,10 +46,18 @@ export function PiecePanel({
         help="A name, a number, a date…"
         on={!!now.data}
         onChange={(on) => {
-          const { data: _, ...rest } = now;
+          const { data: _, number: __, ...rest } = now;
           change(on ? { ...rest, data: true } : rest);
         }}
       />
+      {now.data && (
+        <SwitchRow
+          label="It is a number"
+          help="It chooses between 1 seat and 3 seats"
+          on={!!now.number}
+          onChange={(on) => change({ ...now, number: on || undefined })}
+        />
+      )}
       {piece && (
         <Row label="Name">
           <Field label="Name of the piece" value={piece.name} onSave={rename} />

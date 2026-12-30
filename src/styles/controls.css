@@ -101,6 +101,8 @@ input[type='checkbox'] {
 .switch-row > span,
 .check-row > span {
   flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .switch-row small,
 .check-row small {
@@ -220,6 +222,10 @@ input[type='checkbox'] {
 .combo li:hover {
   background: var(--hover);
 }
+.combo li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .combo li small {
   margin-left: auto;
   overflow: hidden;
@@ -242,6 +248,7 @@ input[type='checkbox'] {
   border-radius: 8px;
   border: 1px solid var(--edge);
   font-size: 12px;
+  overflow-wrap: anywhere;
 }
 .small-button:hover {
   background: var(--hover);

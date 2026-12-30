@@ -5,17 +5,24 @@ export const Name = z.string().regex(/^[a-zA-Z][a-zA-Z0-9_]*$/);
 const TokenName = z.string().min(1);
 
 /** Some words inside a fixed text: they come from the app, look different, or both. */
-export const Piece = z.strictObject({
-  name: Name,
-  /** What the design says there. */
-  words: z.string().min(1),
-  /** The app puts it, as the number of `3 seats left`. */
-  data: z.literal(true).optional(),
-  /** The tokens of these words. Without one, they look as the rest of the text. */
-  color: TokenName.optional(),
-  weight: TokenName.optional(),
-  typography: TokenName.optional(),
-});
+export const Piece = z
+  .strictObject({
+    name: Name,
+    /** What the design says there. */
+    words: z.string().min(1),
+    /** The app puts it, as the number of `3 seats left`. */
+    data: z.literal(true).optional(),
+    /** That data is a number. The first one of a text chooses the form of its plural. */
+    number: z.literal(true).optional(),
+    /** The tokens of these words. Without one, they look as the rest of the text. */
+    color: TokenName.optional(),
+    weight: TokenName.optional(),
+    typography: TokenName.optional(),
+  })
+  .refine((piece) => piece.data || !piece.number, {
+    path: ['number'],
+    error: 'Only what the app puts, with `data`, can be a number',
+  });
 export type Piece = z.infer<typeof Piece>;
 
 export const FixedText = z.strictObject({
@@ -30,7 +37,12 @@ export const FixedText = z.strictObject({
 export type FixedText = z.infer<typeof FixedText>;
 
 /** The app puts the whole text, as a name or a price. */
-export const DataText = z.strictObject({ kind: z.literal('data'), name: z.string() });
+export const DataText = z.strictObject({
+  kind: z.literal('data'),
+  name: z.string(),
+  /** It is a number. Without it, it is a text, so `007` stays `007`. */
+  number: z.literal(true).optional(),
+});
 
 export const TextData = z.discriminatedUnion('kind', [FixedText, DataText]);
 export type TextData = z.infer<typeof TextData>;
