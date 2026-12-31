@@ -60,11 +60,14 @@ penpot-cli blueprint set "Shop/App" "Calendar > previous" accessibleName "Previo
 - **A component that is clicked, and whose copies go to different places**, says
   `{"kind":"undecided"}` in its `click`. Each copy, or its link of the prototype, says where.
 - **A click knows its screen by its id**, so a board can change its name. One that is deleted and drawn again is another one.
+- **A duplicated board says that it is the same screen** as the first one. Write its `screen` with the new name at once, and look at its clicks.
+- **The texts inside a `list` are examples**, and the app gives the real ones: they are not translated here. A row that is always there is not in a `list`.
 - **A click to another file** needs its screens listed in the library: `penpot-cli blueprint screens "Shop/Library" "Shop/App" "Shop/Account"`. Do it again when
   those files have new screens.
 - **Every arrow, bell or "..." has a name for screen readers**: what it does, and not what it looks like.
 - **Data and fixed are different things.** An amount, a date or a name of a person is data. A word of the design is fixed, and one of several, as the label of a
   status, is fixed and `--chosen`.
+- **`chosen` is only for words that the app picks among several.** On a title or a button that always says the same, it makes the code ask for that text.
 - **Data is a text until somebody says that it is a number**, with `"number": true`: a count is one, and a code or a phone is not. The number of a string with
   plural forms says it in its piece.
 - **The names of the variants say nothing by themselves.** `variants` says which one is of what is chosen, which one of what can't be used, and which properties
@@ -79,7 +82,7 @@ penpot-cli blueprint set "Shop/App" "Calendar > previous" accessibleName "Previo
 ## Writing many at once
 
 `penpot-cli blueprint put "Shop/App" app.json` leaves each layer and each string of the JSON **exactly** as there: a part that the JSON does not have is taken away
-from that layer. The layers that are not in it stay. With `--whole`, they lose what they say too: only for a JSON of the whole file, just read.
+from that layer. So start from what `json` gives for those layers, change only what you want, and compare the `json` of before and after: a `chosen` or a `room` left out is lost without a word. The layers that are not in it stay. With `--whole`, they lose what they say too: only for a JSON of the whole file, just read.
 
 A list of operations for `penpot-cli do` can write the data next to other changes, as a new name of the layer. It is checked too. See
 [to write in it](https://github.com/JavierSegoviaCordoba/penpot-blueprint/blob/main/docs/format.md#to-write-in-it).
